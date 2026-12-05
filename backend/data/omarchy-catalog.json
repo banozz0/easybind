@@ -1,5 +1,5 @@
 {
- "source": "meviusisback.keybinds backend/keybinds_manager.py PRESET_CATALOG (MIT, (c) meviusisback)",
+ "source": "meviusisback.keybinds backend/keybinds_manager.py PRESET_CATALOG (MIT License, Copyright (c) 2026 meviusisback)",
  "actions": [
   {
    "id": "win.close",

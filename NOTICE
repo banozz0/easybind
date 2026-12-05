@@ -1,20 +1,22 @@
 easybind
 Copyright (c) 2026 banozz0, MIT (see LICENSE).
 
-This repository includes third-party material, each under the MIT License:
+This repository includes third-party material, each under the MIT License. Each entry quotes its
+upstream LICENSE's copyright line verbatim.
 
 - backend/data/omarchy-catalog.json
-  The action catalog (PRESET_CATALOG) vendored from the meviusisback.keybinds Omarchy plugin,
-  backend/keybinds_manager.py, by backend/tools/vendor_actions.py.
-  MIT, (c) meviusisback.
+  The action catalog (PRESET_CATALOG) vendored from the meviusisback.keybinds Omarchy plugin
+  (github.com/meviusisback/keybinds-plugin), backend/keybinds_manager.py, by backend/tools/vendor_actions.py.
+  Copyright (c) 2026 meviusisback
 
 - backend/scan_binds.lua
-  Derived from the bind scan in Omarchy's omarchy-menu-keybindings (Omarchy 4.5.0).
-  MIT, (c) Basecamp / David Heinemeier Hansson.
+  Derived from the bind scan in Omarchy's omarchy-menu-keybindings (Omarchy 4.5.0, github.com/basecamp/omarchy).
+  Copyright (c) David Heinemeier Hansson
 
-- tests/fixtures/root/usr/share/omarchy/ and tests/fixtures/root/user/.config/hypr/
-  Copies of Omarchy's stock Hyprland configuration, used as test fixtures (tests/make_fixture.py).
-  MIT, (c) Basecamp / David Heinemeier Hansson.
+- tests/fixtures/root*/usr/share/omarchy/default/hypr/ and tests/fixtures/root*/user/.config/hypr/
+  Copies of Omarchy 4.5.0's stock Hyprland configuration, used as test fixtures by tests/make_fixture.py
+  (in every fixture tree: tests/fixtures/root/ and tests/fixtures/root-mod3/; bindings.lua adds synthetic binds).
+  Copyright (c) David Heinemeier Hansson
 
 The MIT License's permission notice, which applies to each item above:
 

@@ -4,7 +4,7 @@
   python3 tools/vendor_actions.py [--catalog <keybinds_manager.py>]
 
 - omarchy-catalog.json: PRESET_CATALOG (90 entries) from the meviusisback.keybinds plugin's
-  backend/keybinds_manager.py (MIT, (c) meviusisback; see NOTICE).
+  backend/keybinds_manager.py (MIT License, "Copyright (c) 2026 meviusisback"; see NOTICE).
 The source is imported (its top-level code runs): PRESET_CATALOG is built by code, not a literal, so
 ast.literal_eval cannot read it. Run it only on that trusted file. The default is the plugin's install path;
 pass --catalog to point at another copy.
@@ -35,7 +35,7 @@ def main():
     catalog = [{k: e[k] for k in ("id", "category", "name", "description", "dispatcher", "command", "default_key")}
                for e in load(a.catalog, "keybinds_manager").PRESET_CATALOG]
     (DATA / "omarchy-catalog.json").write_text(json.dumps(
-        {"source": "meviusisback.keybinds backend/keybinds_manager.py PRESET_CATALOG (MIT, (c) meviusisback)",
+        {"source": "meviusisback.keybinds backend/keybinds_manager.py PRESET_CATALOG (MIT License, Copyright (c) 2026 meviusisback)",
          "actions": catalog}, indent=1) + "\n")
     print(f"omarchy {len(catalog)} → {DATA}")
 

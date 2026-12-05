@@ -1,6 +1,7 @@
 -- scan_binds.lua — easybind's declared-bind scan: runs the user's hyprland.lua against a stub `hl` and prints
 -- every bind it declares, with the file and line that declared it. Never talks to Hyprland.
--- Derived from the scan in Omarchy's omarchy-menu-keybindings (Omarchy 4.5.0, MIT, (c) Basecamp/DHH);
+-- Derived from the scan in Omarchy's omarchy-menu-keybindings (Omarchy 4.5.0, MIT License,
+-- "Copyright (c) David Heinemeier Hansson"; see NOTICE);
 -- easybind adds MOD2/MOD3/MOD5, binds without a description, bind flags, submaps and file:line attribution.
 -- Run: lua -E scan_binds.lua <hyprland.lua>   (HOME and OMARCHY_PATH pick the tree; EASYBIND_CONFIG_ROOT sets both)
 -- Output: one tab-separated record per event, in config order:
