@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""easybind — the shortcut editor's backend CLI (see backend/easybind/cli.py)."""
+import os
+import sys
+from pathlib import Path
+
+# Bytecode goes to the user cache, never into the source tree.
+sys.pycache_prefix = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "easybind", "pycache")
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
+from easybind.cli import main  # noqa: E402
+
+sys.exit(main())

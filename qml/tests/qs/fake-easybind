@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Stand-in for bin/easybind in the Quickshell harness.
+
+read and actions run the real bin/easybind (on EASYBIND_CONFIG_ROOT). validate, plan and apply read their stdin to EOF
+(proving EasybindBackend closes it), log {verb, args, stdin} as one JSON line to EASYBIND_FAKE_LOG, and answer as
+the real verbs do: validate {ok}, plan {sha256, diff, valid}, apply {applied}. Nothing is written.
+"""
+import json
+import os
+import sys
+
+REAL = os.environ["EASYBIND_REAL_BIN"]
+verb, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
+if verb in ("read", "actions"):
+    os.execv(REAL, [REAL, verb, *args])
+stdin = sys.stdin.read() if verb in ("plan", "apply") else ""
+with open(os.environ["EASYBIND_FAKE_LOG"], "a") as log:
+    log.write(json.dumps({"verb": verb, "args": args, "stdin": json.loads(stdin) if stdin.strip() else None}) + "\n")
+answer = {"validate": {"ok": True, "conflicts": [], "reason": None, "shadowed": False},
+          "plan": {"sha256": "fake-sha", "diff": "", "valid": True, "shadowed": []},
+          "apply": {"applied": True, "backup": "fake", "sha256": "fake-sha-2"}}.get(verb)
+if answer is None:
+    print(json.dumps({"error": f"fake easybind has no verb {verb}"}))
+    sys.exit(2)
+print(json.dumps(answer))

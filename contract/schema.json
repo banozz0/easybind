@@ -1,0 +1,453 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "easybind/1",
+ "title": "easybind read contract",
+ "description": "Output of `easybind read --json` (and, for `actions`, of `easybind actions --json`). Verbs: read and actions; validate, plan, apply and rollback (shapes in contract/verbs.schema.json). Capture has no CLI verb: it lives in easybind's QML window. EASYBIND_CONFIG_ROOT=<dir> reads a fixture tree (backend/easybind/sources.py). Example: contract/fixture.json.",
+ "type": "object",
+ "required": [
+  "schema",
+  "captureProven",
+  "capture",
+  "install",
+  "groups",
+  "families",
+  "binds",
+  "actions",
+  "opener",
+  "counts"
+ ],
+ "properties": {
+  "schema": {
+   "const": "easybind/1"
+  },
+  "note": {
+   "type": "string"
+  },
+  "captureProven": {
+   "type": "boolean",
+   "description": "Recording a chord without the live bind firing is proven (capture.evidence). The UI shows R as unavailable when false."
+  },
+  "capture": {
+   "type": "object",
+   "required": [
+    "proven",
+    "conditions",
+    "unverified"
+   ],
+   "properties": {
+    "proven": {
+     "type": "boolean"
+    },
+    "evidence": {
+     "type": "string"
+    },
+    "conditions": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "What captureProven depends on; the UI must keep each."
+    },
+    "unverified": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Cases the capture proof did not cover: manual QA."
+    }
+   }
+  },
+  "install": {
+   "type": "array",
+   "description": "Items that must ship with easybind: its first run writes them, with the user's consent.",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "required",
+     "phase",
+     "what"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "required": {
+      "type": "boolean"
+     },
+     "phase": {
+      "type": "string"
+     },
+     "what": {
+      "type": "string"
+     },
+     "rules": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "where": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "groups": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "color"
+    ],
+    "properties": {
+     "id": {
+      "enum": [
+       "apps",
+       "win",
+       "ws",
+       "cap",
+       "sys",
+       "media"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "color": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "families": {
+   "type": "array",
+   "description": "super (Caps, modmask&64), plain (no Super/Mod3), command (left Windows, Mod3=32, read-only). Each has 8 layers: its base modmask plus every combination of SHIFT=1, CTRL=4, ALT=8, empty ones included; a live modmask outside those is appended to its family.",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "readOnly",
+     "layers"
+    ],
+    "properties": {
+     "id": {
+      "enum": [
+       "super",
+       "plain",
+       "command"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "readOnly": {
+      "type": "boolean"
+     },
+     "layers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "modmask",
+        "count"
+       ],
+       "properties": {
+        "modmask": {
+         "type": "integer"
+        },
+        "chord": {
+         "type": "string",
+         "description": "The layer's modifiers, e.g. SUPER + SHIFT, or (no modifier)."
+        },
+        "count": {
+         "type": "integer",
+         "description": "Main-submap binds on this modmask; submap binds are not counted."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "binds": {
+   "type": "array",
+   "description": "Every bind in `hyprctl binds -j`, same count and order.",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "modmask",
+     "key",
+     "chord",
+     "submap",
+     "family",
+     "description",
+     "action",
+     "group",
+     "source",
+     "mouse",
+     "flags"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "<submap>|<modmask>|<key>[|release][|mouse][|n]: stable across reloads."
+     },
+     "modmask": {
+      "type": "integer"
+     },
+     "key": {
+      "type": "string",
+      "description": "As the config wrote it: a keysym (XF86AudioMute, SLASH) or code:NN. Lua binds' code:NN keys are recovered from `hyprctl binds` text."
+     },
+     "chord": {
+      "type": "string",
+      "description": "Hyprland chord string, e.g. SUPER + SHIFT + code:10."
+     },
+     "submap": {
+      "type": "string",
+      "description": "\"\" for the main map."
+     },
+     "family": {
+      "enum": [
+       "super",
+       "plain",
+       "command"
+      ]
+     },
+     "description": {
+      "type": "string"
+     },
+     "action": {
+      "type": "object",
+      "required": [
+       "id",
+       "name"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "description": "A catalog action id when the bind's command or name matches one, else bind:<description>."
+       },
+       "name": {
+        "type": "string"
+       },
+       "source": {
+        "enum": [
+         "omarchy",
+         "app",
+         "custom"
+        ]
+       },
+       "group": {
+        "type": "string"
+       },
+       "command": {
+        "type": "string",
+        "description": "The shell command the bind runs, when it runs one."
+       },
+       "lua": {
+        "type": "string",
+        "description": "The dispatcher expression the bind runs, when it is one. Never evaluated by easybind."
+       }
+      }
+     },
+     "group": {
+      "enum": [
+       "apps",
+       "win",
+       "ws",
+       "cap",
+       "sys",
+       "media"
+      ]
+     },
+     "source": {
+      "type": "object",
+      "required": [
+       "file",
+       "editable"
+      ],
+      "properties": {
+       "file": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The file that declared it (~ for home); null when no declaration matched."
+       },
+       "line": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "editable": {
+        "type": "boolean",
+        "description": "Super and Plain main-map key binds; never Command, submap, mouse, switch or ignore_mods binds (readOnlyReason says which)."
+       },
+       "writesTo": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Where an edit is saved: ~/.config/hypr/bindings.lua."
+       },
+       "editShadowed": {
+        "type": "boolean",
+        "description": "True when a bind or unbind of this chord runs after bindings.lua finishes loading (from the scan's ordered load/bind/unbind events): a save there loses on reload."
+       },
+       "readOnlyReason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Why easybind will not write this bind (Command, submap, mouse, switch, ignore_mods), or null."
+       }
+      }
+     },
+     "mouse": {
+      "type": "boolean"
+     },
+     "flags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "release, submap_universal, locked, repeating, non_consuming, long_press, catch_all, ignore_mods, dont_inhibit, ..."
+     }
+    }
+   }
+  },
+  "actions": {
+   "type": "array",
+   "description": "Three sources, and only actions that can run on this machine (a command whose program is not on PATH is left out; a dispatcher expression always runs): omarchy (vendored 90-entry catalog), app (installed .desktop apps, run with gtk-launch), custom (one 'Your own command' entry).",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "group",
+     "source",
+     "command"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "group": {
+      "enum": [
+       "apps",
+       "win",
+       "ws",
+       "cap",
+       "sys",
+       "media"
+      ]
+     },
+     "source": {
+      "enum": [
+       "omarchy",
+       "app",
+       "custom"
+      ]
+     },
+     "command": {
+      "type": "string",
+      "description": "Shell command; \"\" for custom."
+     },
+     "lua": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "opener": {
+   "type": "object",
+   "required": [
+    "chord",
+    "modmask",
+    "key",
+    "free",
+    "conflict"
+   ],
+   "description": "easybind's opener Super+/: free when no main-map bind has modmask 64 with SLASH or code:61.",
+   "properties": {
+    "chord": {
+     "type": "string"
+    },
+    "modmask": {
+     "const": 64
+    },
+    "key": {
+     "const": "SLASH"
+    },
+    "free": {
+     "type": "boolean"
+    },
+    "conflict": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "description",
+       "file"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "description": {
+        "type": "string"
+       },
+       "file": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "counts": {
+   "type": "object",
+   "required": [
+    "live",
+    "binds",
+    "declared",
+    "unattributed",
+    "byFamily"
+   ],
+   "properties": {
+    "live": {
+     "type": "integer"
+    },
+    "binds": {
+     "type": "integer"
+    },
+    "declared": {
+     "type": "integer"
+    },
+    "unattributed": {
+     "type": "integer"
+    },
+    "byFamily": {
+     "type": "object"
+    }
+   }
+  }
+ }
+}

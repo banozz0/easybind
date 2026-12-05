@@ -1,0 +1,247 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "easybind/1/verbs",
+ "title": "easybind write verbs",
+ "description": "Inputs and outputs of `easybind validate|plan|apply|rollback --json`. Every refusal is exit 2 with {\"error\": \"...\"}; nothing is written on a refusal. Writes go only to ~/.config/hypr/bindings.lua, inside easybind's marked block at its end; bytes outside the block never change. Super and Plain binds only: Command (Mod3), submap, mouse, switch and ignore_mods binds are refused with their read-only reason.",
+ "$defs": {
+  "op": {
+   "description": "--op JSON for plan and apply.",
+   "type": "object",
+   "required": [
+    "op"
+   ],
+   "properties": {
+    "op": {
+     "enum": [
+      "set",
+      "unbind",
+      "move"
+     ]
+    },
+    "chord": {
+     "type": "string",
+     "description": "set/unbind: e.g. SUPER + SHIFT + code:10. Modifiers SUPER CTRL ALT SHIFT; the key a keysym name or code:NN."
+    },
+    "action": {
+     "type": "string",
+     "description": "set: an action id from `easybind actions`, or \"custom\" with command."
+    },
+    "command": {
+     "type": "string",
+     "description": "set with action custom: the shell command. Written as a quoted Lua string."
+    },
+    "description": {
+     "type": "string",
+     "description": "set: the bind's label; defaults to the action name."
+    },
+    "replaces": {
+     "type": "string",
+     "description": "set on a taken chord: the bind id being replaced. Without it a taken chord is refused, naming the bind."
+    },
+    "from": {
+     "type": "string",
+     "description": "move: the bound chord."
+    },
+    "to": {
+     "type": "string",
+     "description": "move: a free chord; the bind keeps its action, description and flags."
+    }
+   }
+  },
+  "validate": {
+   "description": "`easybind validate --chord C [--replaces ID]`: for a chord the overlay just recorded.",
+   "type": "object",
+   "required": [
+    "chord",
+    "ok",
+    "reason",
+    "conflicts"
+   ],
+   "properties": {
+    "chord": {
+     "type": "string"
+    },
+    "modmask": {
+     "type": "integer"
+    },
+    "key": {
+     "type": "string"
+    },
+    "family": {
+     "enum": [
+      "super",
+      "plain",
+      "command"
+     ]
+    },
+    "ok": {
+     "type": "boolean",
+     "description": "true when easybind can write a bind here now."
+    },
+    "reason": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "why not: a parse error or the read-only reason."
+    },
+    "conflicts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "chord",
+       "description",
+       "file",
+       "editable"
+      ]
+     }
+    },
+    "shadowed": {
+     "type": "boolean",
+     "description": "a file loaded after bindings.lua sets this chord again: a save would not stick."
+    }
+   }
+  },
+  "plan": {
+   "description": "`easybind plan --op JSON`: the validated change, nothing written. Pass sha256 to apply as --expect-sha.",
+   "type": "object",
+   "required": [
+    "op",
+    "file",
+    "sha256",
+    "changes",
+    "lines",
+    "diff",
+    "shadowed",
+    "valid"
+   ],
+   "properties": {
+    "op": {
+     "type": "string"
+    },
+    "file": {
+     "const": "~/.config/hypr/bindings.lua"
+    },
+    "path": {
+     "type": "string"
+    },
+    "sha256": {
+     "type": "string",
+     "description": "of bindings.lua when planned; apply refuses if it changed."
+    },
+    "changes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "op",
+       "chord"
+      ]
+     }
+    },
+    "lines": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "the Lua lines easybind writes."
+    },
+    "diff": {
+     "type": "string",
+     "description": "unified diff of bindings.lua."
+    },
+    "shadowed": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "valid": {
+     "const": true
+    }
+   }
+  },
+  "apply": {
+   "description": "`easybind apply --op JSON [--expect-sha S]`: validate (luac -p, then a scan of the candidate that must show the planned effect), back up next to the real file, write atomically with the original mode (minus group/world write), reload, then check in `hyprctl binds` that every planned chord is live as planned (configerrors alone is not proven to report Lua errors). If the reload brings new config errors, a planned chord is not live as planned, (errors present before the write do not count) or the reload itself fails (timeout, exit status, unreadable answer), the backup is restored byte-identical and reloaded; then applied is false and the exit code is 2. CRLF or non-UTF-8 bindings.lua is refused before anything is written.",
+   "type": "object",
+   "required": [
+    "applied",
+    "backup",
+    "sha256"
+   ],
+   "properties": {
+    "applied": {
+     "type": "boolean"
+    },
+    "restored": {
+     "type": "boolean"
+    },
+    "errors": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "errorsAfterRestore": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "backup": {
+     "type": "string",
+     "description": "bindings.lua.easybind-<stamp>.bak beside the real file; easybind never deletes backups."
+    },
+    "sha256": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "of bindings.lua after the call; null when it did not exist and a failed reload removed it again."
+    },
+    "lines": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "warning": {
+     "type": "string",
+     "description": "the write landed, but easybind could not record it for rollback."
+    }
+   }
+  },
+  "rollback": {
+   "description": "`easybind rollback`: undo easybind's last successful write by restoring the backup it took. Refused when bindings.lua is no longer exactly what easybind wrote (hand edits are never undone silently) or when there is nothing to undo; works when bindings.lua is broken. The current file is kept as …easybind-before-rollback-<stamp>.bak.",
+   "type": "object",
+   "required": [
+    "restored",
+    "kept",
+    "errors",
+    "sha256"
+   ],
+   "properties": {
+    "restored": {
+     "type": "string"
+    },
+    "kept": {
+     "type": "string"
+    },
+    "errors": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "sha256": {
+     "type": "string"
+    },
+    "warning": {
+     "type": "string"
+    }
+   }
+  }
+ }
+}

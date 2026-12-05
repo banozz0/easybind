@@ -1,0 +1,7247 @@
+{
+ "schema": "easybind/1",
+ "note": "easybind read contract. Super and Plain are editable and write to ~/.config/hypr/bindings.lua; Command (Mod3) is read-only.",
+ "captureProven": true,
+ "capture": {
+  "proven": true,
+  "evidence": "A capture spike on Hyprland 0.56 (Quickshell ShortcutInhibitor on the editor's own window) recorded chords without the live bind firing, under the conditions below.",
+  "conditions": [
+   "easybind runs standalone (quickshell -p <easybind/qml>), as the spike did; never inside the Omarchy shell.",
+   "The inhibitor (Quickshell ShortcutInhibitor) sits on easybind's own overlay window, never a helper window: Hyprland does not return keyboard focus to easybind when a helper surface closes.",
+   "It is enabled only while recording and stays enabled until every key is up, so release binds (a modifier tap) never fire when recording ends.",
+   "A bare modifier press (Caps/Super, Shift, Ctrl, Alt) never records a chord.",
+   "Escape with no modifiers cancels; easybind also cancels on its own timeout.",
+   "Qt's key modifiers have no Mod3: a left-Windows (Command) chord arrives as a plain key; easybind must not record it as a Plain bind.",
+   "The emergency dont_inhibit bind in `install` must ship with capture.",
+   "Capture lives in easybind's QML window; the CLI has no capture verbs. `easybind validate` checks a recorded chord."
+  ],
+  "unverified": [
+   "The physical Caps key (code:66): wtype cannot inject it; covered by a release+ignore_mods stand-in.",
+   "Left Windows (Mod3, Command): the probe QML has no Level5 key in its modifier list, so a bare left-Windows press may record as the chord itself.",
+   "A bare Super tap during recording: only a Shift-class bare modifier was injected."
+  ]
+ },
+ "install": [
+  {
+   "id": "emergency-bind",
+   "required": true,
+   "phase": "first run",
+   "what": "A permanent dont_inhibit bind, SUPER + CTRL + ALT + SHIFT + ESCAPE, that runs backend/easybind-emergency.sh to kill a hung easybind holding the shortcuts inhibitor, so it cannot lock out every bind.",
+   "where": "easybind's block in ~/.config/hypr/bindings.lua, with the opener, added at first run only after the user says yes; easybind never edits hyprland.lua.",
+   "rules": [
+    "dont_inhibit = true",
+    "a chord free in every layer (checked before the block is written)",
+    "kill by pidfile ($XDG_RUNTIME_DIR/easybind/easybind.pid, written by backend/easybind-open.sh), never pkill -f",
+    "kill only a process whose argv is exactly three words: quickshell or qs, then -p or --path, then a path resolving to the easybind checkout's qml dir (a trailing / or /shell.qml allowed; a relative path is resolved from the process's cwd). easybind runs standalone, so the Omarchy shell is never the target",
+    "easybind shows the bind read-only: no edit changes it (dont_inhibit binds are refused); only the first-run block write adds it"
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "id": "apps",
+   "name": "Apps",
+   "color": "#d2ab8d"
+  },
+  {
+   "id": "win",
+   "name": "Windows",
+   "color": "#96b7d0"
+  },
+  {
+   "id": "ws",
+   "name": "Workspaces",
+   "color": "#b7a1c8"
+  },
+  {
+   "id": "cap",
+   "name": "Captures",
+   "color": "#d88d91"
+  },
+  {
+   "id": "sys",
+   "name": "System",
+   "color": "#7e8970"
+  },
+  {
+   "id": "media",
+   "name": "Media",
+   "color": "#c5cc91"
+  }
+ ],
+ "families": [
+  {
+   "id": "super",
+   "name": "Super",
+   "readOnly": false,
+   "layers": [
+    {
+     "modmask": 64,
+     "chord": "SUPER",
+     "count": 47
+    },
+    {
+     "modmask": 65,
+     "chord": "SUPER + SHIFT",
+     "count": 41
+    },
+    {
+     "modmask": 68,
+     "chord": "SUPER + CTRL",
+     "count": 40
+    },
+    {
+     "modmask": 69,
+     "chord": "SUPER + CTRL + SHIFT",
+     "count": 10
+    },
+    {
+     "modmask": 72,
+     "chord": "SUPER + ALT",
+     "count": 27
+    },
+    {
+     "modmask": 73,
+     "chord": "SUPER + ALT + SHIFT",
+     "count": 25
+    },
+    {
+     "modmask": 76,
+     "chord": "SUPER + CTRL + ALT",
+     "count": 11
+    },
+    {
+     "modmask": 77,
+     "chord": "SUPER + CTRL + ALT + SHIFT",
+     "count": 0
+    }
+   ]
+  },
+  {
+   "id": "plain",
+   "name": "Plain",
+   "readOnly": false,
+   "layers": [
+    {
+     "modmask": 0,
+     "chord": "(no modifier)",
+     "count": 25
+    },
+    {
+     "modmask": 1,
+     "chord": "SHIFT",
+     "count": 5
+    },
+    {
+     "modmask": 4,
+     "chord": "CTRL",
+     "count": 3
+    },
+    {
+     "modmask": 5,
+     "chord": "CTRL + SHIFT",
+     "count": 0
+    },
+    {
+     "modmask": 8,
+     "chord": "ALT",
+     "count": 8
+    },
+    {
+     "modmask": 9,
+     "chord": "ALT + SHIFT",
+     "count": 3
+    },
+    {
+     "modmask": 12,
+     "chord": "CTRL + ALT",
+     "count": 2
+    },
+    {
+     "modmask": 13,
+     "chord": "CTRL + ALT + SHIFT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "command",
+   "name": "Command",
+   "readOnly": true,
+   "layers": [
+    {
+     "modmask": 32,
+     "chord": "MOD3",
+     "count": 1
+    },
+    {
+     "modmask": 33,
+     "chord": "MOD3 + SHIFT",
+     "count": 0
+    },
+    {
+     "modmask": 36,
+     "chord": "MOD3 + CTRL",
+     "count": 0
+    },
+    {
+     "modmask": 37,
+     "chord": "MOD3 + CTRL + SHIFT",
+     "count": 0
+    },
+    {
+     "modmask": 40,
+     "chord": "MOD3 + ALT",
+     "count": 0
+    },
+    {
+     "modmask": 41,
+     "chord": "MOD3 + ALT + SHIFT",
+     "count": 0
+    },
+    {
+     "modmask": 44,
+     "chord": "MOD3 + CTRL + ALT",
+     "count": 0
+    },
+    {
+     "modmask": 45,
+     "chord": "MOD3 + CTRL + ALT + SHIFT",
+     "count": 0
+    }
+   ]
+  }
+ ],
+ "binds": [
+  {
+   "id": "|0|XF86AudioRaiseVolume",
+   "modmask": 0,
+   "key": "XF86AudioRaiseVolume",
+   "chord": "XF86AudioRaiseVolume",
+   "submap": "",
+   "family": "plain",
+   "description": "Volume up",
+   "action": {
+    "id": "media.volume_up",
+    "name": "Volume Up",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-audio-output-volume 'raise'"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 2,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|0|XF86AudioLowerVolume",
+   "modmask": 0,
+   "key": "XF86AudioLowerVolume",
+   "chord": "XF86AudioLowerVolume",
+   "submap": "",
+   "family": "plain",
+   "description": "Volume down",
+   "action": {
+    "id": "media.volume_down",
+    "name": "Volume Down",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-audio-output-volume 'lower'"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 3,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|0|XF86AudioMute",
+   "modmask": 0,
+   "key": "XF86AudioMute",
+   "chord": "XF86AudioMute",
+   "submap": "",
+   "family": "plain",
+   "description": "Mute",
+   "action": {
+    "id": "bind:Mute",
+    "name": "Mute",
+    "command": "omarchy-audio-output-volume 'mute-toggle'"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 4,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|XF86AudioMicMute",
+   "modmask": 0,
+   "key": "XF86AudioMicMute",
+   "chord": "XF86AudioMicMute",
+   "submap": "",
+   "family": "plain",
+   "description": "Mute microphone",
+   "action": {
+    "id": "media.mic_mute",
+    "name": "Mute Microphone",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-audio-input-mute"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 5,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|XF86MonBrightnessUp",
+   "modmask": 0,
+   "key": "XF86MonBrightnessUp",
+   "chord": "XF86MonBrightnessUp",
+   "submap": "",
+   "family": "plain",
+   "description": "Brightness up",
+   "action": {
+    "id": "media.brightness_up",
+    "name": "Raise Brightness",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-brightness-display +5%"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 6,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|0|XF86MonBrightnessDown",
+   "modmask": 0,
+   "key": "XF86MonBrightnessDown",
+   "chord": "XF86MonBrightnessDown",
+   "submap": "",
+   "family": "plain",
+   "description": "Brightness down",
+   "action": {
+    "id": "media.brightness_down",
+    "name": "Lower Brightness",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-brightness-display 5%-"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 7,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|1|XF86MonBrightnessUp",
+   "modmask": 1,
+   "key": "XF86MonBrightnessUp",
+   "chord": "SHIFT + XF86MonBrightnessUp",
+   "submap": "",
+   "family": "plain",
+   "description": "Brightness maximum",
+   "action": {
+    "id": "bind:Brightness maximum",
+    "name": "Brightness maximum",
+    "command": "omarchy-brightness-display 100%"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 8,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|1|XF86MonBrightnessDown",
+   "modmask": 1,
+   "key": "XF86MonBrightnessDown",
+   "chord": "SHIFT + XF86MonBrightnessDown",
+   "submap": "",
+   "family": "plain",
+   "description": "Brightness minimum",
+   "action": {
+    "id": "bind:Brightness minimum",
+    "name": "Brightness minimum",
+    "command": "omarchy-brightness-display 1%"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 9,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|0|XF86KbdBrightnessUp",
+   "modmask": 0,
+   "key": "XF86KbdBrightnessUp",
+   "chord": "XF86KbdBrightnessUp",
+   "submap": "",
+   "family": "plain",
+   "description": "Keyboard brightness up",
+   "action": {
+    "id": "bind:Keyboard brightness up",
+    "name": "Keyboard brightness up",
+    "command": "omarchy-brightness-keyboard up"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 10,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|0|XF86KbdBrightnessDown",
+   "modmask": 0,
+   "key": "XF86KbdBrightnessDown",
+   "chord": "XF86KbdBrightnessDown",
+   "submap": "",
+   "family": "plain",
+   "description": "Keyboard brightness down",
+   "action": {
+    "id": "bind:Keyboard brightness down",
+    "name": "Keyboard brightness down",
+    "command": "omarchy-brightness-keyboard down"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 11,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|4|XF86MonBrightnessDown",
+   "modmask": 4,
+   "key": "XF86MonBrightnessDown",
+   "chord": "CTRL + XF86MonBrightnessDown",
+   "submap": "",
+   "family": "plain",
+   "description": "Keyboard brightness down",
+   "action": {
+    "id": "bind:Keyboard brightness down",
+    "name": "Keyboard brightness down",
+    "command": "omarchy-brightness-keyboard down"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 15,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|4|XF86MonBrightnessUp",
+   "modmask": 4,
+   "key": "XF86MonBrightnessUp",
+   "chord": "CTRL + XF86MonBrightnessUp",
+   "submap": "",
+   "family": "plain",
+   "description": "Keyboard brightness up",
+   "action": {
+    "id": "bind:Keyboard brightness up",
+    "name": "Keyboard brightness up",
+    "command": "omarchy-brightness-keyboard up"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 16,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|0|XF86KbdLightOnOff",
+   "modmask": 0,
+   "key": "XF86KbdLightOnOff",
+   "chord": "XF86KbdLightOnOff",
+   "submap": "",
+   "family": "plain",
+   "description": "Keyboard backlight cycle",
+   "action": {
+    "id": "bind:Keyboard backlight cycle",
+    "name": "Keyboard backlight cycle",
+    "command": "omarchy-brightness-keyboard cycle"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 17,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|XF86TouchpadToggle",
+   "modmask": 0,
+   "key": "XF86TouchpadToggle",
+   "chord": "XF86TouchpadToggle",
+   "submap": "",
+   "family": "plain",
+   "description": "Toggle touchpad",
+   "action": {
+    "id": "bind:Toggle touchpad",
+    "name": "Toggle touchpad",
+    "command": "omarchy-toggle-touchpad"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 18,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|XF86TouchpadOn",
+   "modmask": 0,
+   "key": "XF86TouchpadOn",
+   "chord": "XF86TouchpadOn",
+   "submap": "",
+   "family": "plain",
+   "description": "Enable touchpad",
+   "action": {
+    "id": "bind:Enable touchpad",
+    "name": "Enable touchpad",
+    "command": "omarchy-toggle-touchpad on"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 19,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|XF86TouchpadOff",
+   "modmask": 0,
+   "key": "XF86TouchpadOff",
+   "chord": "XF86TouchpadOff",
+   "submap": "",
+   "family": "plain",
+   "description": "Disable touchpad",
+   "action": {
+    "id": "bind:Disable touchpad",
+    "name": "Disable touchpad",
+    "command": "omarchy-toggle-touchpad off"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 20,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|8|XF86AudioRaiseVolume",
+   "modmask": 8,
+   "key": "XF86AudioRaiseVolume",
+   "chord": "ALT + XF86AudioRaiseVolume",
+   "submap": "",
+   "family": "plain",
+   "description": "Volume up precise",
+   "action": {
+    "id": "bind:Volume up precise",
+    "name": "Volume up precise",
+    "command": "omarchy-audio-output-volume +1"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 23,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|8|XF86AudioLowerVolume",
+   "modmask": 8,
+   "key": "XF86AudioLowerVolume",
+   "chord": "ALT + XF86AudioLowerVolume",
+   "submap": "",
+   "family": "plain",
+   "description": "Volume down precise",
+   "action": {
+    "id": "bind:Volume down precise",
+    "name": "Volume down precise",
+    "command": "omarchy-audio-output-volume -1"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 24,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|8|XF86MonBrightnessUp",
+   "modmask": 8,
+   "key": "XF86MonBrightnessUp",
+   "chord": "ALT + XF86MonBrightnessUp",
+   "submap": "",
+   "family": "plain",
+   "description": "Brightness up precise",
+   "action": {
+    "id": "bind:Brightness up precise",
+    "name": "Brightness up precise",
+    "command": "omarchy-brightness-display +1%"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|8|XF86MonBrightnessDown",
+   "modmask": 8,
+   "key": "XF86MonBrightnessDown",
+   "chord": "ALT + XF86MonBrightnessDown",
+   "submap": "",
+   "family": "plain",
+   "description": "Brightness down precise",
+   "action": {
+    "id": "bind:Brightness down precise",
+    "name": "Brightness down precise",
+    "command": "omarchy-brightness-display 1%-"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked",
+    "repeating"
+   ]
+  },
+  {
+   "id": "|0|XF86AudioNext",
+   "modmask": 0,
+   "key": "XF86AudioNext",
+   "chord": "XF86AudioNext",
+   "submap": "",
+   "family": "plain",
+   "description": "Next track",
+   "action": {
+    "id": "media.next_track",
+    "name": "Next Track",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-shell 'media' 'next'"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 29,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|8|XF86AudioPlay",
+   "modmask": 8,
+   "key": "XF86AudioPlay",
+   "chord": "ALT + XF86AudioPlay",
+   "submap": "",
+   "family": "plain",
+   "description": "Next track",
+   "action": {
+    "id": "media.next_track",
+    "name": "Next Track",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-shell 'media' 'next'"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 30,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|XF86AudioPause",
+   "modmask": 0,
+   "key": "XF86AudioPause",
+   "chord": "XF86AudioPause",
+   "submap": "",
+   "family": "plain",
+   "description": "Pause",
+   "action": {
+    "id": "bind:Pause",
+    "name": "Pause",
+    "command": "omarchy-shell 'media' 'playPause'"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 31,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|XF86AudioPlay",
+   "modmask": 0,
+   "key": "XF86AudioPlay",
+   "chord": "XF86AudioPlay",
+   "submap": "",
+   "family": "plain",
+   "description": "Play",
+   "action": {
+    "id": "bind:Play",
+    "name": "Play",
+    "command": "omarchy-shell 'media' 'playPause'"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 32,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|XF86AudioPrev",
+   "modmask": 0,
+   "key": "XF86AudioPrev",
+   "chord": "XF86AudioPrev",
+   "submap": "",
+   "family": "plain",
+   "description": "Previous track",
+   "action": {
+    "id": "media.prev_track",
+    "name": "Previous Track",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-shell 'media' 'previous'"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 33,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|9|XF86AudioPlay",
+   "modmask": 9,
+   "key": "XF86AudioPlay",
+   "chord": "ALT + SHIFT + XF86AudioPlay",
+   "submap": "",
+   "family": "plain",
+   "description": "Previous track",
+   "action": {
+    "id": "media.prev_track",
+    "name": "Previous Track",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-shell 'media' 'previous'"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 34,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|XF86Eject",
+   "modmask": 0,
+   "key": "XF86Eject",
+   "chord": "XF86Eject",
+   "submap": "",
+   "family": "plain",
+   "description": "Eject media",
+   "action": {
+    "id": "bind:Eject media",
+    "name": "Eject media",
+    "command": "eject"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 35,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|1|XF86AudioMute",
+   "modmask": 1,
+   "key": "XF86AudioMute",
+   "chord": "SHIFT + XF86AudioMute",
+   "submap": "",
+   "family": "plain",
+   "description": "Switch audio output",
+   "action": {
+    "id": "bind:Switch audio output",
+    "name": "Switch audio output",
+    "command": "omarchy-audio-output-switch"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 37,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|1|XF86AudioPause",
+   "modmask": 1,
+   "key": "XF86AudioPause",
+   "chord": "SHIFT + XF86AudioPause",
+   "submap": "",
+   "family": "plain",
+   "description": "Switch media source",
+   "action": {
+    "id": "bind:Switch media source",
+    "name": "Switch media source",
+    "command": "omarchy-audio-source-switch"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 38,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|1|XF86AudioPlay",
+   "modmask": 1,
+   "key": "XF86AudioPlay",
+   "chord": "SHIFT + XF86AudioPlay",
+   "submap": "",
+   "family": "plain",
+   "description": "Switch media source",
+   "action": {
+    "id": "bind:Switch media source",
+    "name": "Switch media source",
+    "command": "omarchy-audio-source-switch"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/media.lua",
+    "editable": true,
+    "line": 39,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|64|A",
+   "modmask": 64,
+   "key": "A",
+   "chord": "SUPER + A",
+   "submap": "",
+   "family": "super",
+   "description": "Select all",
+   "action": {
+    "id": "bind:Select all",
+    "name": "Select all"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/clipboard.lua",
+    "editable": true,
+    "line": 45,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|C",
+   "modmask": 64,
+   "key": "C",
+   "chord": "SUPER + C",
+   "submap": "",
+   "family": "super",
+   "description": "Universal copy",
+   "action": {
+    "id": "bind:Universal copy",
+    "name": "Universal copy"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/clipboard.lua",
+    "editable": true,
+    "line": 46,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|V",
+   "modmask": 64,
+   "key": "V",
+   "chord": "SUPER + V",
+   "submap": "",
+   "family": "super",
+   "description": "Universal paste",
+   "action": {
+    "id": "bind:Universal paste",
+    "name": "Universal paste"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/clipboard.lua",
+    "editable": true,
+    "line": 47,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|X",
+   "modmask": 64,
+   "key": "X",
+   "chord": "SUPER + X",
+   "submap": "",
+   "family": "super",
+   "description": "Universal cut",
+   "action": {
+    "id": "bind:Universal cut",
+    "name": "Universal cut"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/clipboard.lua",
+    "editable": true,
+    "line": 48,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|V",
+   "modmask": 68,
+   "key": "V",
+   "chord": "SUPER + CTRL + V",
+   "submap": "",
+   "family": "super",
+   "description": "Clipboard manager",
+   "action": {
+    "id": "shell.clipboard",
+    "name": "Clipboard Manager",
+    "source": "omarchy",
+    "group": "sys",
+    "command": "omarchy-shell shell toggle 'omarchy.clipboard'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/clipboard.lua",
+    "editable": true,
+    "line": 49,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|I",
+   "modmask": 64,
+   "key": "I",
+   "chord": "SUPER + I",
+   "submap": "",
+   "family": "super",
+   "description": "Switch input language",
+   "action": {
+    "id": "bind:Switch input language",
+    "name": "Switch input language",
+    "command": "omarchy-input-method cycle"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/input-method.lua",
+    "editable": true,
+    "line": 19,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|I",
+   "modmask": 65,
+   "key": "I",
+   "chord": "SUPER + SHIFT + I",
+   "submap": "",
+   "family": "super",
+   "description": "Switch input language back",
+   "action": {
+    "id": "bind:Switch input language back",
+    "name": "Switch input language back",
+    "command": "omarchy-input-method cycle back"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/input-method.lua",
+    "editable": true,
+    "line": 20,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|4|SPACE",
+   "modmask": 4,
+   "key": "SPACE",
+   "chord": "CTRL + SPACE",
+   "submap": "",
+   "family": "plain",
+   "description": "Direct input for the terminal prefix",
+   "action": {
+    "id": "bind:Direct input for the terminal prefix",
+    "name": "Direct input for the terminal prefix"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/input-method.lua",
+    "editable": true,
+    "line": 24,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "non_consuming"
+   ]
+  },
+  {
+   "id": "|64|W",
+   "modmask": 64,
+   "key": "W",
+   "chord": "SUPER + W",
+   "submap": "",
+   "family": "super",
+   "description": "Close window",
+   "action": {
+    "id": "win.close",
+    "name": "Close Window",
+    "source": "omarchy",
+    "group": "win",
+    "lua": "hl.dsp.window.close()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 1,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|Q",
+   "modmask": 64,
+   "key": "Q",
+   "chord": "SUPER + Q",
+   "submap": "",
+   "family": "super",
+   "description": "Close window",
+   "action": {
+    "id": "win.close",
+    "name": "Close Window",
+    "source": "omarchy",
+    "group": "win",
+    "lua": "hl.dsp.window.close()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 2,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|12|DELETE",
+   "modmask": 12,
+   "key": "DELETE",
+   "chord": "CTRL + ALT + DELETE",
+   "submap": "",
+   "family": "plain",
+   "description": "Close all windows",
+   "action": {
+    "id": "win.close_all",
+    "name": "Close All Windows",
+    "source": "omarchy",
+    "group": "win",
+    "command": "omarchy-hyprland-window-close-all"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 3,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|J",
+   "modmask": 64,
+   "key": "J",
+   "chord": "SUPER + J",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle window split",
+   "action": {
+    "id": "bind:Toggle window split",
+    "name": "Toggle window split",
+    "lua": "hl.dsp.layout(\"togglesplit\")"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 5,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|P",
+   "modmask": 64,
+   "key": "P",
+   "chord": "SUPER + P",
+   "submap": "",
+   "family": "super",
+   "description": "Pseudo window",
+   "action": {
+    "id": "bind:Pseudo window",
+    "name": "Pseudo window",
+    "lua": "hl.dsp.window.pseudo()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 6,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|T",
+   "modmask": 64,
+   "key": "T",
+   "chord": "SUPER + T",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle window floating/tiling",
+   "action": {
+    "id": "bind:Toggle window floating/tiling",
+    "name": "Toggle window floating/tiling",
+    "lua": "hl.dsp.window.float({ action = \"toggle\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 7,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|F",
+   "modmask": 64,
+   "key": "F",
+   "chord": "SUPER + F",
+   "submap": "",
+   "family": "super",
+   "description": "Full screen",
+   "action": {
+    "id": "bind:Full screen",
+    "name": "Full screen",
+    "lua": "hl.dsp.window.fullscreen({ mode = \"fullscreen\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 8,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|F",
+   "modmask": 68,
+   "key": "F",
+   "chord": "SUPER + CTRL + F",
+   "submap": "",
+   "family": "super",
+   "description": "Tiled full screen",
+   "action": {
+    "id": "bind:Tiled full screen",
+    "name": "Tiled full screen",
+    "command": "omarchy-hyprland-window-tiled-fullscreen-toggle"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 9,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|F",
+   "modmask": 72,
+   "key": "F",
+   "chord": "SUPER + ALT + F",
+   "submap": "",
+   "family": "super",
+   "description": "Full width",
+   "action": {
+    "id": "bind:Full width",
+    "name": "Full width",
+    "lua": "hl.dsp.window.fullscreen({ mode = \"maximized\" })"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 10,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|O",
+   "modmask": 64,
+   "key": "O",
+   "chord": "SUPER + O",
+   "submap": "",
+   "family": "super",
+   "description": "Pop window out (float & pin)",
+   "action": {
+    "id": "win.popout",
+    "name": "Pop Window Out (Float & Pin)",
+    "source": "omarchy",
+    "group": "win",
+    "command": "omarchy-hyprland-window-pop"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 11,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|Home",
+   "modmask": 72,
+   "key": "Home",
+   "chord": "SUPER + ALT + Home",
+   "submap": "",
+   "family": "super",
+   "description": "Save window width",
+   "action": {
+    "id": "bind:Save window width",
+    "name": "Save window width",
+    "command": "omarchy-hyprland-window-width save"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 12,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|Home",
+   "modmask": 64,
+   "key": "Home",
+   "chord": "SUPER + Home",
+   "submap": "",
+   "family": "super",
+   "description": "Restore window width",
+   "action": {
+    "id": "bind:Restore window width",
+    "name": "Restore window width",
+    "command": "omarchy-hyprland-window-width restore"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 13,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|L",
+   "modmask": 64,
+   "key": "L",
+   "chord": "SUPER + L",
+   "submap": "",
+   "family": "super",
+   "description": "Cycle workspace layout",
+   "action": {
+    "id": "bind:Cycle workspace layout",
+    "name": "Cycle workspace layout",
+    "command": "omarchy-hyprland-workspace-layout-toggle"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 14,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|L",
+   "modmask": 72,
+   "key": "L",
+   "chord": "SUPER + ALT + L",
+   "submap": "",
+   "family": "super",
+   "description": "Cycle workspace layout back",
+   "action": {
+    "id": "bind:Cycle workspace layout back",
+    "name": "Cycle workspace layout back",
+    "command": "omarchy-hyprland-workspace-layout-toggle back"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 15,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|LEFT",
+   "modmask": 64,
+   "key": "LEFT",
+   "chord": "SUPER + LEFT",
+   "submap": "",
+   "family": "super",
+   "description": "Focus on left window",
+   "action": {
+    "id": "bind:Focus on left window",
+    "name": "Focus on left window",
+    "lua": "hl.dsp.focus({ direction = \"l\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 17,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|RIGHT",
+   "modmask": 64,
+   "key": "RIGHT",
+   "chord": "SUPER + RIGHT",
+   "submap": "",
+   "family": "super",
+   "description": "Focus on right window",
+   "action": {
+    "id": "bind:Focus on right window",
+    "name": "Focus on right window",
+    "lua": "hl.dsp.focus({ direction = \"r\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 18,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|UP",
+   "modmask": 64,
+   "key": "UP",
+   "chord": "SUPER + UP",
+   "submap": "",
+   "family": "super",
+   "description": "Focus on above window",
+   "action": {
+    "id": "bind:Focus on above window",
+    "name": "Focus on above window",
+    "lua": "hl.dsp.focus({ direction = \"u\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 19,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|DOWN",
+   "modmask": 64,
+   "key": "DOWN",
+   "chord": "SUPER + DOWN",
+   "submap": "",
+   "family": "super",
+   "description": "Focus on below window",
+   "action": {
+    "id": "bind:Focus on below window",
+    "name": "Focus on below window",
+    "lua": "hl.dsp.focus({ direction = \"d\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 20,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:10",
+   "modmask": 64,
+   "key": "code:10",
+   "chord": "SUPER + code:10",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to workspace 1",
+   "action": {
+    "id": "ws.switch_1",
+    "name": "Switch to Workspace 1",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.focus(1)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:10",
+   "modmask": 65,
+   "key": "code:10",
+   "chord": "SUPER + SHIFT + code:10",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to workspace 1",
+   "action": {
+    "id": "ws.move_1",
+    "name": "Move Window to Workspace 1",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.move_window(1)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:10",
+   "modmask": 73,
+   "key": "code:10",
+   "chord": "SUPER + ALT + SHIFT + code:10",
+   "submap": "",
+   "family": "super",
+   "description": "Move window silently to workspace 1",
+   "action": {
+    "id": "bind:Move window silently to workspace 1",
+    "name": "Move window silently to workspace 1",
+    "lua": "o.workspaces.move_window(1, false)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:11",
+   "modmask": 64,
+   "key": "code:11",
+   "chord": "SUPER + code:11",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to workspace 2",
+   "action": {
+    "id": "ws.switch_2",
+    "name": "Switch to Workspace 2",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.focus(2)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:11",
+   "modmask": 65,
+   "key": "code:11",
+   "chord": "SUPER + SHIFT + code:11",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to workspace 2",
+   "action": {
+    "id": "ws.move_2",
+    "name": "Move Window to Workspace 2",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.move_window(2)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:11",
+   "modmask": 73,
+   "key": "code:11",
+   "chord": "SUPER + ALT + SHIFT + code:11",
+   "submap": "",
+   "family": "super",
+   "description": "Move window silently to workspace 2",
+   "action": {
+    "id": "bind:Move window silently to workspace 2",
+    "name": "Move window silently to workspace 2",
+    "lua": "o.workspaces.move_window(2, false)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:12",
+   "modmask": 64,
+   "key": "code:12",
+   "chord": "SUPER + code:12",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to workspace 3",
+   "action": {
+    "id": "ws.switch_3",
+    "name": "Switch to Workspace 3",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.focus(3)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:12",
+   "modmask": 65,
+   "key": "code:12",
+   "chord": "SUPER + SHIFT + code:12",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to workspace 3",
+   "action": {
+    "id": "ws.move_3",
+    "name": "Move Window to Workspace 3",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.move_window(3)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:12",
+   "modmask": 73,
+   "key": "code:12",
+   "chord": "SUPER + ALT + SHIFT + code:12",
+   "submap": "",
+   "family": "super",
+   "description": "Move window silently to workspace 3",
+   "action": {
+    "id": "bind:Move window silently to workspace 3",
+    "name": "Move window silently to workspace 3",
+    "lua": "o.workspaces.move_window(3, false)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:13",
+   "modmask": 64,
+   "key": "code:13",
+   "chord": "SUPER + code:13",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to workspace 4",
+   "action": {
+    "id": "ws.switch_4",
+    "name": "Switch to Workspace 4",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.focus(4)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:13",
+   "modmask": 65,
+   "key": "code:13",
+   "chord": "SUPER + SHIFT + code:13",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to workspace 4",
+   "action": {
+    "id": "ws.move_4",
+    "name": "Move Window to Workspace 4",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.move_window(4)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:13",
+   "modmask": 73,
+   "key": "code:13",
+   "chord": "SUPER + ALT + SHIFT + code:13",
+   "submap": "",
+   "family": "super",
+   "description": "Move window silently to workspace 4",
+   "action": {
+    "id": "bind:Move window silently to workspace 4",
+    "name": "Move window silently to workspace 4",
+    "lua": "o.workspaces.move_window(4, false)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:14",
+   "modmask": 64,
+   "key": "code:14",
+   "chord": "SUPER + code:14",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to workspace 5",
+   "action": {
+    "id": "ws.switch_5",
+    "name": "Switch to Workspace 5",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.focus(5)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:14",
+   "modmask": 65,
+   "key": "code:14",
+   "chord": "SUPER + SHIFT + code:14",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to workspace 5",
+   "action": {
+    "id": "ws.move_5",
+    "name": "Move Window to Workspace 5",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.move_window(5)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:14",
+   "modmask": 73,
+   "key": "code:14",
+   "chord": "SUPER + ALT + SHIFT + code:14",
+   "submap": "",
+   "family": "super",
+   "description": "Move window silently to workspace 5",
+   "action": {
+    "id": "bind:Move window silently to workspace 5",
+    "name": "Move window silently to workspace 5",
+    "lua": "o.workspaces.move_window(5, false)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:15",
+   "modmask": 64,
+   "key": "code:15",
+   "chord": "SUPER + code:15",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to workspace 6",
+   "action": {
+    "id": "ws.switch_6",
+    "name": "Switch to Workspace 6",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.focus(6)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:15",
+   "modmask": 65,
+   "key": "code:15",
+   "chord": "SUPER + SHIFT + code:15",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to workspace 6",
+   "action": {
+    "id": "ws.move_6",
+    "name": "Move Window to Workspace 6",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.move_window(6)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:15",
+   "modmask": 73,
+   "key": "code:15",
+   "chord": "SUPER + ALT + SHIFT + code:15",
+   "submap": "",
+   "family": "super",
+   "description": "Move window silently to workspace 6",
+   "action": {
+    "id": "bind:Move window silently to workspace 6",
+    "name": "Move window silently to workspace 6",
+    "lua": "o.workspaces.move_window(6, false)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:16",
+   "modmask": 64,
+   "key": "code:16",
+   "chord": "SUPER + code:16",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to workspace 7",
+   "action": {
+    "id": "ws.switch_7",
+    "name": "Switch to Workspace 7",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.focus(7)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:16",
+   "modmask": 65,
+   "key": "code:16",
+   "chord": "SUPER + SHIFT + code:16",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to workspace 7",
+   "action": {
+    "id": "ws.move_7",
+    "name": "Move Window to Workspace 7",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.move_window(7)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:16",
+   "modmask": 73,
+   "key": "code:16",
+   "chord": "SUPER + ALT + SHIFT + code:16",
+   "submap": "",
+   "family": "super",
+   "description": "Move window silently to workspace 7",
+   "action": {
+    "id": "bind:Move window silently to workspace 7",
+    "name": "Move window silently to workspace 7",
+    "lua": "o.workspaces.move_window(7, false)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:17",
+   "modmask": 64,
+   "key": "code:17",
+   "chord": "SUPER + code:17",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to workspace 8",
+   "action": {
+    "id": "ws.switch_8",
+    "name": "Switch to Workspace 8",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.focus(8)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:17",
+   "modmask": 65,
+   "key": "code:17",
+   "chord": "SUPER + SHIFT + code:17",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to workspace 8",
+   "action": {
+    "id": "ws.move_8",
+    "name": "Move Window to Workspace 8",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.move_window(8)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:17",
+   "modmask": 73,
+   "key": "code:17",
+   "chord": "SUPER + ALT + SHIFT + code:17",
+   "submap": "",
+   "family": "super",
+   "description": "Move window silently to workspace 8",
+   "action": {
+    "id": "bind:Move window silently to workspace 8",
+    "name": "Move window silently to workspace 8",
+    "lua": "o.workspaces.move_window(8, false)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:18",
+   "modmask": 64,
+   "key": "code:18",
+   "chord": "SUPER + code:18",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to workspace 9",
+   "action": {
+    "id": "ws.switch_9",
+    "name": "Switch to Workspace 9",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.focus(9)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:18",
+   "modmask": 65,
+   "key": "code:18",
+   "chord": "SUPER + SHIFT + code:18",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to workspace 9",
+   "action": {
+    "id": "ws.move_9",
+    "name": "Move Window to Workspace 9",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.move_window(9)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:18",
+   "modmask": 73,
+   "key": "code:18",
+   "chord": "SUPER + ALT + SHIFT + code:18",
+   "submap": "",
+   "family": "super",
+   "description": "Move window silently to workspace 9",
+   "action": {
+    "id": "bind:Move window silently to workspace 9",
+    "name": "Move window silently to workspace 9",
+    "lua": "o.workspaces.move_window(9, false)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:19",
+   "modmask": 64,
+   "key": "code:19",
+   "chord": "SUPER + code:19",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to workspace 10",
+   "action": {
+    "id": "ws.switch_10",
+    "name": "Switch to Workspace 10",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.focus(10)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:19",
+   "modmask": 65,
+   "key": "code:19",
+   "chord": "SUPER + SHIFT + code:19",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to workspace 10",
+   "action": {
+    "id": "ws.move_10",
+    "name": "Move Window to Workspace 10",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.move_window(10)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:19",
+   "modmask": 73,
+   "key": "code:19",
+   "chord": "SUPER + ALT + SHIFT + code:19",
+   "submap": "",
+   "family": "super",
+   "description": "Move window silently to workspace 10",
+   "action": {
+    "id": "bind:Move window silently to workspace 10",
+    "name": "Move window silently to workspace 10",
+    "lua": "o.workspaces.move_window(10, false)"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|S",
+   "modmask": 64,
+   "key": "S",
+   "chord": "SUPER + S",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle scratchpad",
+   "action": {
+    "id": "bind:Toggle scratchpad",
+    "name": "Toggle scratchpad",
+    "lua": "hl.dsp.workspace.toggle_special(\"scratchpad\")"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 30,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|S",
+   "modmask": 72,
+   "key": "S",
+   "chord": "SUPER + ALT + S",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to scratchpad",
+   "action": {
+    "id": "bind:Move window to scratchpad",
+    "name": "Move window to scratchpad",
+    "lua": "hl.dsp.window.move({ follow = false, workspace = \"special:scratchpad\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 31,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|grave",
+   "modmask": 64,
+   "key": "grave",
+   "chord": "SUPER + grave",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle Quake console",
+   "action": {
+    "id": "bind:Toggle Quake console",
+    "name": "Toggle Quake console",
+    "lua": "hl.dsp.workspace.toggle_special(\"qconsole\")"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 32,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|M",
+   "modmask": 64,
+   "key": "M",
+   "chord": "SUPER + M",
+   "submap": "",
+   "family": "super",
+   "description": "Minimize window to the dock",
+   "action": {
+    "id": "bind:Minimize window to the dock",
+    "name": "Minimize window to the dock",
+    "command": "omarchy-hyprland-window-minimize"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 33,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|grave",
+   "modmask": 65,
+   "key": "grave",
+   "chord": "SUPER + SHIFT + grave",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to Quake console",
+   "action": {
+    "id": "bind:Move window to Quake console",
+    "name": "Move window to Quake console",
+    "lua": "hl.dsp.window.move({ follow = false, workspace = \"special:qconsole\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 34,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|TAB",
+   "modmask": 64,
+   "key": "TAB",
+   "chord": "SUPER + TAB",
+   "submap": "",
+   "family": "super",
+   "description": "Next workspace",
+   "action": {
+    "id": "ws.next",
+    "name": "Next Workspace",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "hl.dsp.focus({ workspace = \"m+1\" })"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 36,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|TAB",
+   "modmask": 65,
+   "key": "TAB",
+   "chord": "SUPER + SHIFT + TAB",
+   "submap": "",
+   "family": "super",
+   "description": "Previous workspace",
+   "action": {
+    "id": "ws.prev",
+    "name": "Previous Workspace",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "hl.dsp.focus({ workspace = \"m-1\" })"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 37,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|TAB",
+   "modmask": 68,
+   "key": "TAB",
+   "chord": "SUPER + CTRL + TAB",
+   "submap": "",
+   "family": "super",
+   "description": "Former workspace",
+   "action": {
+    "id": "bind:Former workspace",
+    "name": "Former workspace",
+    "lua": "hl.dsp.focus({ workspace = \"previous_per_monitor\" })"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 38,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|LEFT",
+   "modmask": 73,
+   "key": "LEFT",
+   "chord": "SUPER + ALT + SHIFT + LEFT",
+   "submap": "",
+   "family": "super",
+   "description": "Move workspace to left monitor",
+   "action": {
+    "id": "mon.move_ws_left",
+    "name": "Move Workspace to Left Monitor",
+    "source": "omarchy",
+    "group": "ws",
+    "lua": "o.workspaces.move_to_monitor(\"l\")"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 40,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|RIGHT",
+   "modmask": 73,
+   "key": "RIGHT",
+   "chord": "SUPER + ALT + SHIFT + RIGHT",
+   "submap": "",
+   "family": "super",
+   "description": "Move workspace to right monitor",
+   "action": {
+    "id": "bind:Move workspace to right monitor",
+    "name": "Move workspace to right monitor",
+    "lua": "o.workspaces.move_to_monitor(\"r\")"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 41,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|UP",
+   "modmask": 73,
+   "key": "UP",
+   "chord": "SUPER + ALT + SHIFT + UP",
+   "submap": "",
+   "family": "super",
+   "description": "Move workspace to up monitor",
+   "action": {
+    "id": "bind:Move workspace to up monitor",
+    "name": "Move workspace to up monitor",
+    "lua": "o.workspaces.move_to_monitor(\"u\")"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 42,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|DOWN",
+   "modmask": 73,
+   "key": "DOWN",
+   "chord": "SUPER + ALT + SHIFT + DOWN",
+   "submap": "",
+   "family": "super",
+   "description": "Move workspace to down monitor",
+   "action": {
+    "id": "bind:Move workspace to down monitor",
+    "name": "Move workspace to down monitor",
+    "lua": "o.workspaces.move_to_monitor(\"d\")"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 43,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|69|LEFT",
+   "modmask": 69,
+   "key": "LEFT",
+   "chord": "SUPER + CTRL + SHIFT + LEFT",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to left monitor",
+   "action": {
+    "id": "bind:Move window to left monitor",
+    "name": "Move window to left monitor",
+    "lua": "o.workspaces.move_window_to_monitor(\"l\")"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 45,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|69|RIGHT",
+   "modmask": 69,
+   "key": "RIGHT",
+   "chord": "SUPER + CTRL + SHIFT + RIGHT",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to right monitor",
+   "action": {
+    "id": "bind:Move window to right monitor",
+    "name": "Move window to right monitor",
+    "lua": "o.workspaces.move_window_to_monitor(\"r\")"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 46,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|69|UP",
+   "modmask": 69,
+   "key": "UP",
+   "chord": "SUPER + CTRL + SHIFT + UP",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to up monitor",
+   "action": {
+    "id": "bind:Move window to up monitor",
+    "name": "Move window to up monitor",
+    "lua": "o.workspaces.move_window_to_monitor(\"u\")"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 47,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|69|DOWN",
+   "modmask": 69,
+   "key": "DOWN",
+   "chord": "SUPER + CTRL + SHIFT + DOWN",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to down monitor",
+   "action": {
+    "id": "bind:Move window to down monitor",
+    "name": "Move window to down monitor",
+    "lua": "o.workspaces.move_window_to_monitor(\"d\")"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 48,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|LEFT",
+   "modmask": 65,
+   "key": "LEFT",
+   "chord": "SUPER + SHIFT + LEFT",
+   "submap": "",
+   "family": "super",
+   "description": "Swap window to the left",
+   "action": {
+    "id": "bind:Swap window to the left",
+    "name": "Swap window to the left",
+    "lua": "hl.dsp.window.swap({ direction = \"l\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 50,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|RIGHT",
+   "modmask": 65,
+   "key": "RIGHT",
+   "chord": "SUPER + SHIFT + RIGHT",
+   "submap": "",
+   "family": "super",
+   "description": "Swap window to the right",
+   "action": {
+    "id": "bind:Swap window to the right",
+    "name": "Swap window to the right",
+    "lua": "hl.dsp.window.swap({ direction = \"r\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 51,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|UP",
+   "modmask": 65,
+   "key": "UP",
+   "chord": "SUPER + SHIFT + UP",
+   "submap": "",
+   "family": "super",
+   "description": "Swap window up",
+   "action": {
+    "id": "win.swap_up",
+    "name": "Swap Window Up",
+    "source": "omarchy",
+    "group": "win",
+    "lua": "hl.dsp.window.swap({ direction = \"u\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 52,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|DOWN",
+   "modmask": 65,
+   "key": "DOWN",
+   "chord": "SUPER + SHIFT + DOWN",
+   "submap": "",
+   "family": "super",
+   "description": "Swap window down",
+   "action": {
+    "id": "win.swap_down",
+    "name": "Swap Window Down",
+    "source": "omarchy",
+    "group": "win",
+    "lua": "hl.dsp.window.swap({ direction = \"d\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 53,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|9|TAB",
+   "modmask": 9,
+   "key": "TAB",
+   "chord": "ALT + SHIFT + TAB",
+   "submap": "",
+   "family": "plain",
+   "description": "Reveal active window on top",
+   "action": {
+    "id": "bind:Reveal active window on top",
+    "name": "Reveal active window on top",
+    "lua": "hl.dsp.window.alter_zorder({ mode = \"bottom\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 57,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|8|TAB",
+   "modmask": 8,
+   "key": "TAB",
+   "chord": "ALT + TAB",
+   "submap": "",
+   "family": "plain",
+   "description": "Focus on next window",
+   "action": {
+    "id": "bind:Focus on next window",
+    "name": "Focus on next window",
+    "lua": "hl.dsp.window.cycle_next()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 58,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|9|TAB|2",
+   "modmask": 9,
+   "key": "TAB",
+   "chord": "ALT + SHIFT + TAB",
+   "submap": "",
+   "family": "plain",
+   "description": "Focus on previous window",
+   "action": {
+    "id": "bind:Focus on previous window",
+    "name": "Focus on previous window",
+    "lua": "hl.dsp.window.cycle_next({ next = false })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 59,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|8|TAB|2",
+   "modmask": 8,
+   "key": "TAB",
+   "chord": "ALT + TAB",
+   "submap": "",
+   "family": "plain",
+   "description": "Reveal active window on top",
+   "action": {
+    "id": "bind:Reveal active window on top",
+    "name": "Reveal active window on top",
+    "lua": "hl.dsp.window.bring_to_top()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 60,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|12|TAB",
+   "modmask": 12,
+   "key": "TAB",
+   "chord": "CTRL + ALT + TAB",
+   "submap": "",
+   "family": "plain",
+   "description": "Focus on next monitor",
+   "action": {
+    "id": "bind:Focus on next monitor",
+    "name": "Focus on next monitor",
+    "lua": "hl.dsp.focus({ monitor = \"+1\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 62,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|13|TAB",
+   "modmask": 13,
+   "key": "TAB",
+   "chord": "CTRL + ALT + SHIFT + TAB",
+   "submap": "",
+   "family": "plain",
+   "description": "Focus on previous monitor",
+   "action": {
+    "id": "bind:Focus on previous monitor",
+    "name": "Focus on previous monitor",
+    "lua": "hl.dsp.focus({ monitor = \"-1\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 63,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:20",
+   "modmask": 64,
+   "key": "code:20",
+   "chord": "SUPER + code:20",
+   "submap": "",
+   "family": "super",
+   "description": "Expand window left",
+   "action": {
+    "id": "bind:Expand window left",
+    "name": "Expand window left",
+    "lua": "hl.dsp.window.resize({ relative = true, x = -100, y = 0 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 65,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|code:21",
+   "modmask": 64,
+   "key": "code:21",
+   "chord": "SUPER + code:21",
+   "submap": "",
+   "family": "super",
+   "description": "Shrink window left",
+   "action": {
+    "id": "bind:Shrink window left",
+    "name": "Shrink window left",
+    "lua": "hl.dsp.window.resize({ relative = true, x = 100, y = 0 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 66,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:20",
+   "modmask": 65,
+   "key": "code:20",
+   "chord": "SUPER + SHIFT + code:20",
+   "submap": "",
+   "family": "super",
+   "description": "Shrink window up",
+   "action": {
+    "id": "bind:Shrink window up",
+    "name": "Shrink window up",
+    "lua": "hl.dsp.window.resize({ relative = true, x = 0, y = -100 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 67,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:21",
+   "modmask": 65,
+   "key": "code:21",
+   "chord": "SUPER + SHIFT + code:21",
+   "submap": "",
+   "family": "super",
+   "description": "Expand window down",
+   "action": {
+    "id": "bind:Expand window down",
+    "name": "Expand window down",
+    "lua": "hl.dsp.window.resize({ relative = true, x = 0, y = 100 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 68,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|code:20",
+   "modmask": 72,
+   "key": "code:20",
+   "chord": "SUPER + ALT + code:20",
+   "submap": "",
+   "family": "super",
+   "description": "Expand window left a little",
+   "action": {
+    "id": "bind:Expand window left a little",
+    "name": "Expand window left a little",
+    "lua": "hl.dsp.window.resize({ relative = true, x = -25, y = 0 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 70,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|code:21",
+   "modmask": 72,
+   "key": "code:21",
+   "chord": "SUPER + ALT + code:21",
+   "submap": "",
+   "family": "super",
+   "description": "Shrink window left a little",
+   "action": {
+    "id": "bind:Shrink window left a little",
+    "name": "Shrink window left a little",
+    "lua": "hl.dsp.window.resize({ relative = true, x = 25, y = 0 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 71,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:20",
+   "modmask": 73,
+   "key": "code:20",
+   "chord": "SUPER + ALT + SHIFT + code:20",
+   "submap": "",
+   "family": "super",
+   "description": "Shrink window up a little",
+   "action": {
+    "id": "bind:Shrink window up a little",
+    "name": "Shrink window up a little",
+    "lua": "hl.dsp.window.resize({ relative = true, x = 0, y = -25 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 72,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|code:21",
+   "modmask": 73,
+   "key": "code:21",
+   "chord": "SUPER + ALT + SHIFT + code:21",
+   "submap": "",
+   "family": "super",
+   "description": "Expand window down a little",
+   "action": {
+    "id": "bind:Expand window down a little",
+    "name": "Expand window down a little",
+    "lua": "hl.dsp.window.resize({ relative = true, x = 0, y = 25 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 73,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|code:20",
+   "modmask": 68,
+   "key": "code:20",
+   "chord": "SUPER + CTRL + code:20",
+   "submap": "",
+   "family": "super",
+   "description": "Expand window left a lot",
+   "action": {
+    "id": "bind:Expand window left a lot",
+    "name": "Expand window left a lot",
+    "lua": "hl.dsp.window.resize({ relative = true, x = -300, y = 0 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 75,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|code:21",
+   "modmask": 68,
+   "key": "code:21",
+   "chord": "SUPER + CTRL + code:21",
+   "submap": "",
+   "family": "super",
+   "description": "Shrink window left a lot",
+   "action": {
+    "id": "bind:Shrink window left a lot",
+    "name": "Shrink window left a lot",
+    "lua": "hl.dsp.window.resize({ relative = true, x = 300, y = 0 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 76,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|69|code:20",
+   "modmask": 69,
+   "key": "code:20",
+   "chord": "SUPER + CTRL + SHIFT + code:20",
+   "submap": "",
+   "family": "super",
+   "description": "Shrink window up a lot",
+   "action": {
+    "id": "bind:Shrink window up a lot",
+    "name": "Shrink window up a lot",
+    "lua": "hl.dsp.window.resize({ relative = true, x = 0, y = -300 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 77,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|69|code:21",
+   "modmask": 69,
+   "key": "code:21",
+   "chord": "SUPER + CTRL + SHIFT + code:21",
+   "submap": "",
+   "family": "super",
+   "description": "Expand window down a lot",
+   "action": {
+    "id": "bind:Expand window down a lot",
+    "name": "Expand window down a lot",
+    "lua": "hl.dsp.window.resize({ relative = true, x = 0, y = 300 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 78,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|mouse_down|mouse",
+   "modmask": 64,
+   "key": "mouse_down",
+   "chord": "SUPER + mouse_down",
+   "submap": "",
+   "family": "super",
+   "description": "Scroll active workspace forward",
+   "action": {
+    "id": "bind:Scroll active workspace forward",
+    "name": "Scroll active workspace forward",
+    "lua": "hl.dsp.focus({ workspace = \"m+1\" })"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": false,
+    "line": 80,
+    "writesTo": null,
+    "readOnlyReason": "mouse binds are read-only"
+   },
+   "mouse": true,
+   "flags": []
+  },
+  {
+   "id": "|64|mouse_up|mouse",
+   "modmask": 64,
+   "key": "mouse_up",
+   "chord": "SUPER + mouse_up",
+   "submap": "",
+   "family": "super",
+   "description": "Scroll active workspace backward",
+   "action": {
+    "id": "bind:Scroll active workspace backward",
+    "name": "Scroll active workspace backward",
+    "lua": "hl.dsp.focus({ workspace = \"m-1\" })"
+   },
+   "group": "ws",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": false,
+    "line": 81,
+    "writesTo": null,
+    "readOnlyReason": "mouse binds are read-only"
+   },
+   "mouse": true,
+   "flags": []
+  },
+  {
+   "id": "|64|mouse:272|mouse",
+   "modmask": 64,
+   "key": "mouse:272",
+   "chord": "SUPER + mouse:272",
+   "submap": "",
+   "family": "super",
+   "description": "Move window",
+   "action": {
+    "id": "bind:Move window",
+    "name": "Move window",
+    "lua": "hl.dsp.window.drag()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": false,
+    "line": 83,
+    "writesTo": null,
+    "readOnlyReason": "mouse binds are read-only"
+   },
+   "mouse": true,
+   "flags": []
+  },
+  {
+   "id": "|64|mouse:273|mouse",
+   "modmask": 64,
+   "key": "mouse:273",
+   "chord": "SUPER + mouse:273",
+   "submap": "",
+   "family": "super",
+   "description": "Resize window",
+   "action": {
+    "id": "bind:Resize window",
+    "name": "Resize window",
+    "lua": "hl.dsp.window.resize()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": false,
+    "line": 84,
+    "writesTo": null,
+    "readOnlyReason": "mouse binds are read-only"
+   },
+   "mouse": true,
+   "flags": []
+  },
+  {
+   "id": "|64|G",
+   "modmask": 64,
+   "key": "G",
+   "chord": "SUPER + G",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle window grouping",
+   "action": {
+    "id": "bind:Toggle window grouping",
+    "name": "Toggle window grouping",
+    "lua": "hl.dsp.group.toggle()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 86,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|G",
+   "modmask": 72,
+   "key": "G",
+   "chord": "SUPER + ALT + G",
+   "submap": "",
+   "family": "super",
+   "description": "Move active window out of group",
+   "action": {
+    "id": "bind:Move active window out of group",
+    "name": "Move active window out of group",
+    "lua": "hl.dsp.window.move({ out_of_group = true })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 87,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|LEFT",
+   "modmask": 72,
+   "key": "LEFT",
+   "chord": "SUPER + ALT + LEFT",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to group on left",
+   "action": {
+    "id": "bind:Move window to group on left",
+    "name": "Move window to group on left",
+    "lua": "hl.dsp.window.move({ into_group = \"l\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 89,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|RIGHT",
+   "modmask": 72,
+   "key": "RIGHT",
+   "chord": "SUPER + ALT + RIGHT",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to group on right",
+   "action": {
+    "id": "bind:Move window to group on right",
+    "name": "Move window to group on right",
+    "lua": "hl.dsp.window.move({ into_group = \"r\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 90,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|UP",
+   "modmask": 72,
+   "key": "UP",
+   "chord": "SUPER + ALT + UP",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to group on top",
+   "action": {
+    "id": "bind:Move window to group on top",
+    "name": "Move window to group on top",
+    "lua": "hl.dsp.window.move({ into_group = \"u\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 91,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|DOWN",
+   "modmask": 72,
+   "key": "DOWN",
+   "chord": "SUPER + ALT + DOWN",
+   "submap": "",
+   "family": "super",
+   "description": "Move window to group on bottom",
+   "action": {
+    "id": "bind:Move window to group on bottom",
+    "name": "Move window to group on bottom",
+    "lua": "hl.dsp.window.move({ into_group = \"d\" })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 92,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|TAB",
+   "modmask": 72,
+   "key": "TAB",
+   "chord": "SUPER + ALT + TAB",
+   "submap": "",
+   "family": "super",
+   "description": "Next window in group",
+   "action": {
+    "id": "bind:Next window in group",
+    "name": "Next window in group",
+    "lua": "hl.dsp.group.next()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 94,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|TAB",
+   "modmask": 73,
+   "key": "TAB",
+   "chord": "SUPER + ALT + SHIFT + TAB",
+   "submap": "",
+   "family": "super",
+   "description": "Previous window in group",
+   "action": {
+    "id": "bind:Previous window in group",
+    "name": "Previous window in group",
+    "lua": "hl.dsp.group.prev()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 95,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|LEFT",
+   "modmask": 68,
+   "key": "LEFT",
+   "chord": "SUPER + CTRL + LEFT",
+   "submap": "",
+   "family": "super",
+   "description": "Move grouped window focus left",
+   "action": {
+    "id": "bind:Move grouped window focus left",
+    "name": "Move grouped window focus left",
+    "lua": "hl.dsp.group.prev()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 97,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|RIGHT",
+   "modmask": 68,
+   "key": "RIGHT",
+   "chord": "SUPER + CTRL + RIGHT",
+   "submap": "",
+   "family": "super",
+   "description": "Move grouped window focus right",
+   "action": {
+    "id": "bind:Move grouped window focus right",
+    "name": "Move grouped window focus right",
+    "lua": "hl.dsp.group.next()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 98,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|mouse_down|mouse",
+   "modmask": 72,
+   "key": "mouse_down",
+   "chord": "SUPER + ALT + mouse_down",
+   "submap": "",
+   "family": "super",
+   "description": "Next window in group",
+   "action": {
+    "id": "bind:Next window in group",
+    "name": "Next window in group",
+    "lua": "hl.dsp.group.next()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": false,
+    "line": 100,
+    "writesTo": null,
+    "readOnlyReason": "mouse binds are read-only"
+   },
+   "mouse": true,
+   "flags": []
+  },
+  {
+   "id": "|72|mouse_up|mouse",
+   "modmask": 72,
+   "key": "mouse_up",
+   "chord": "SUPER + ALT + mouse_up",
+   "submap": "",
+   "family": "super",
+   "description": "Previous window in group",
+   "action": {
+    "id": "bind:Previous window in group",
+    "name": "Previous window in group",
+    "lua": "hl.dsp.group.prev()"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": false,
+    "line": 101,
+    "writesTo": null,
+    "readOnlyReason": "mouse binds are read-only"
+   },
+   "mouse": true,
+   "flags": []
+  },
+  {
+   "id": "|72|code:10",
+   "modmask": 72,
+   "key": "code:10",
+   "chord": "SUPER + ALT + code:10",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to group window 1",
+   "action": {
+    "id": "bind:Switch to group window 1",
+    "name": "Switch to group window 1",
+    "lua": "hl.dsp.group.active({ index = 1 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 104,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|code:11",
+   "modmask": 72,
+   "key": "code:11",
+   "chord": "SUPER + ALT + code:11",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to group window 2",
+   "action": {
+    "id": "bind:Switch to group window 2",
+    "name": "Switch to group window 2",
+    "lua": "hl.dsp.group.active({ index = 2 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 104,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|code:12",
+   "modmask": 72,
+   "key": "code:12",
+   "chord": "SUPER + ALT + code:12",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to group window 3",
+   "action": {
+    "id": "bind:Switch to group window 3",
+    "name": "Switch to group window 3",
+    "lua": "hl.dsp.group.active({ index = 3 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 104,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|code:13",
+   "modmask": 72,
+   "key": "code:13",
+   "chord": "SUPER + ALT + code:13",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to group window 4",
+   "action": {
+    "id": "bind:Switch to group window 4",
+    "name": "Switch to group window 4",
+    "lua": "hl.dsp.group.active({ index = 4 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 104,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|code:14",
+   "modmask": 72,
+   "key": "code:14",
+   "chord": "SUPER + ALT + code:14",
+   "submap": "",
+   "family": "super",
+   "description": "Switch to group window 5",
+   "action": {
+    "id": "bind:Switch to group window 5",
+    "name": "Switch to group window 5",
+    "lua": "hl.dsp.group.active({ index = 5 })"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 104,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|SLASH",
+   "modmask": 64,
+   "key": "SLASH",
+   "chord": "SUPER + SLASH",
+   "submap": "",
+   "family": "super",
+   "description": "Monitor scaling up",
+   "action": {
+    "id": "bind:Monitor scaling up",
+    "name": "Monitor scaling up",
+    "command": "omarchy-hyprland-monitor-scaling up"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 107,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|SLASH",
+   "modmask": 72,
+   "key": "SLASH",
+   "chord": "SUPER + ALT + SLASH",
+   "submap": "",
+   "family": "super",
+   "description": "Monitor scaling down",
+   "action": {
+    "id": "bind:Monitor scaling down",
+    "name": "Monitor scaling down",
+    "command": "omarchy-hyprland-monitor-scaling down"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua",
+    "editable": true,
+    "line": 108,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|SPACE",
+   "modmask": 64,
+   "key": "SPACE",
+   "chord": "SUPER + SPACE",
+   "submap": "",
+   "family": "super",
+   "description": "Omarchy menu",
+   "action": {
+    "id": "menu.root",
+    "name": "Omarchy Menu",
+    "source": "omarchy",
+    "group": "sys",
+    "command": "omarchy-menu toggle 'root'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 1,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|SPACE",
+   "modmask": 72,
+   "key": "SPACE",
+   "chord": "SUPER + ALT + SPACE",
+   "submap": "",
+   "family": "super",
+   "description": "Apps",
+   "action": {
+    "id": "bind:Apps",
+    "name": "Apps",
+    "command": "omarchy-shell omarchy.dock apps"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 2,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|E",
+   "modmask": 68,
+   "key": "E",
+   "chord": "SUPER + CTRL + E",
+   "submap": "",
+   "family": "super",
+   "description": "Emojis",
+   "action": {
+    "id": "bind:Emojis",
+    "name": "Emojis",
+    "command": "omarchy-shell shell toggle 'omarchy.emojis'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 3,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|C",
+   "modmask": 68,
+   "key": "C",
+   "chord": "SUPER + CTRL + C",
+   "submap": "",
+   "family": "super",
+   "description": "Capture menu",
+   "action": {
+    "id": "bind:Capture menu",
+    "name": "Capture menu",
+    "command": "omarchy-menu toggle 'capture'"
+   },
+   "group": "cap",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 4,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|O",
+   "modmask": 68,
+   "key": "O",
+   "chord": "SUPER + CTRL + O",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle menu",
+   "action": {
+    "id": "bind:Toggle menu",
+    "name": "Toggle menu",
+    "command": "omarchy-menu toggle 'toggle'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 5,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|H",
+   "modmask": 68,
+   "key": "H",
+   "chord": "SUPER + CTRL + H",
+   "submap": "",
+   "family": "super",
+   "description": "Hardware menu",
+   "action": {
+    "id": "bind:Hardware menu",
+    "name": "Hardware menu",
+    "command": "omarchy-menu toggle 'hardware'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 6,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|code:201",
+   "modmask": 65,
+   "key": "code:201",
+   "chord": "SUPER + SHIFT + code:201",
+   "submap": "",
+   "family": "super",
+   "description": "Omarchy menu",
+   "action": {
+    "id": "menu.root",
+    "name": "Omarchy Menu",
+    "source": "omarchy",
+    "group": "sys",
+    "command": "omarchy-menu toggle 'root'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 7,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|ESCAPE",
+   "modmask": 64,
+   "key": "ESCAPE",
+   "chord": "SUPER + ESCAPE",
+   "submap": "",
+   "family": "super",
+   "description": "System menu",
+   "action": {
+    "id": "bind:System menu",
+    "name": "System menu",
+    "command": "omarchy-menu toggle 'system'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 8,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|0|XF86PowerOff",
+   "modmask": 0,
+   "key": "XF86PowerOff",
+   "chord": "XF86PowerOff",
+   "submap": "",
+   "family": "plain",
+   "description": "Power menu",
+   "action": {
+    "id": "bind:Power menu",
+    "name": "Power menu",
+    "command": "omarchy-menu toggle 'system'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 9,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|64|K",
+   "modmask": 64,
+   "key": "K",
+   "chord": "SUPER + K",
+   "submap": "",
+   "family": "super",
+   "description": "Keybindings",
+   "action": {
+    "id": "menu.keybindings",
+    "name": "Keybindings Helper",
+    "source": "omarchy",
+    "group": "sys",
+    "command": "omarchy-menu-keybindings"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 10,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|K",
+   "modmask": 72,
+   "key": "K",
+   "chord": "SUPER + ALT + K",
+   "submap": "",
+   "family": "super",
+   "description": "Tmux keybindings",
+   "action": {
+    "id": "bind:Tmux keybindings",
+    "name": "Tmux keybindings",
+    "command": "omarchy-menu-tmux-keybindings"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 11,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|K",
+   "modmask": 68,
+   "key": "K",
+   "chord": "SUPER + CTRL + K",
+   "submap": "",
+   "family": "super",
+   "description": "Herdr keybindings",
+   "action": {
+    "id": "bind:Herdr keybindings",
+    "name": "Herdr keybindings",
+    "command": "omarchy-menu-herdr-keybindings"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 12,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|SPACE",
+   "modmask": 65,
+   "key": "SPACE",
+   "chord": "SUPER + SHIFT + SPACE",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle top bar",
+   "action": {
+    "id": "shell.toggle_bar",
+    "name": "Toggle Menu Bar",
+    "source": "omarchy",
+    "group": "sys",
+    "command": "omarchy-toggle-bar"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 13,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|SPACE",
+   "modmask": 68,
+   "key": "SPACE",
+   "chord": "SUPER + CTRL + SPACE",
+   "submap": "",
+   "family": "super",
+   "description": "Background switcher",
+   "action": {
+    "id": "shell.background",
+    "name": "Background Switcher",
+    "source": "omarchy",
+    "group": "sys",
+    "command": "omarchy-menu toggle 'background'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 14,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|W",
+   "modmask": 68,
+   "key": "W",
+   "chord": "SUPER + CTRL + W",
+   "submap": "",
+   "family": "super",
+   "description": "Background switcher",
+   "action": {
+    "id": "shell.background",
+    "name": "Background Switcher",
+    "source": "omarchy",
+    "group": "sys",
+    "command": "omarchy-menu toggle 'background'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 15,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|69|SPACE",
+   "modmask": 69,
+   "key": "SPACE",
+   "chord": "SUPER + CTRL + SHIFT + SPACE",
+   "submap": "",
+   "family": "super",
+   "description": "Theme menu",
+   "action": {
+    "id": "shell.theme",
+    "name": "Theme Menu",
+    "source": "omarchy",
+    "group": "sys",
+    "command": "omarchy-menu toggle 'theme'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 16,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|T",
+   "modmask": 68,
+   "key": "T",
+   "chord": "SUPER + CTRL + T",
+   "submap": "",
+   "family": "super",
+   "description": "Theme menu",
+   "action": {
+    "id": "shell.theme",
+    "name": "Theme Menu",
+    "source": "omarchy",
+    "group": "sys",
+    "command": "omarchy-menu toggle 'theme'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 17,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|BACKSPACE",
+   "modmask": 64,
+   "key": "BACKSPACE",
+   "chord": "SUPER + BACKSPACE",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle transparency on a window",
+   "action": {
+    "id": "win.transparency",
+    "name": "Toggle Window Transparency",
+    "source": "omarchy",
+    "group": "win",
+    "command": "omarchy-hyprland-window-transparency-toggle"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 18,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|BACKSPACE",
+   "modmask": 65,
+   "key": "BACKSPACE",
+   "chord": "SUPER + SHIFT + BACKSPACE",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle window gaps",
+   "action": {
+    "id": "win.gaps",
+    "name": "Toggle Window Gaps",
+    "source": "omarchy",
+    "group": "win",
+    "command": "omarchy-hyprland-window-gaps-toggle"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 19,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|BACKSPACE",
+   "modmask": 68,
+   "key": "BACKSPACE",
+   "chord": "SUPER + CTRL + BACKSPACE",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle single-window square aspect",
+   "action": {
+    "id": "bind:Toggle single-window square aspect",
+    "name": "Toggle single-window square aspect",
+    "command": "omarchy-hyprland-window-single-square-aspect-toggle"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 20,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|76|F",
+   "modmask": 76,
+   "key": "F",
+   "chord": "SUPER + CTRL + ALT + F",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle full screen desktop",
+   "action": {
+    "id": "bind:Toggle full screen desktop",
+    "name": "Toggle full screen desktop",
+    "command": "omarchy-toggle-fullscreen-desktop"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 21,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|comma",
+   "modmask": 64,
+   "key": "comma",
+   "chord": "SUPER + comma",
+   "submap": "",
+   "family": "super",
+   "description": "Dismiss, invoke, or focus last notification",
+   "action": {
+    "id": "bind:Dismiss, invoke, or focus last notification",
+    "name": "Dismiss, invoke, or focus last notification",
+    "command": "omarchy-shell 'notifications' 'act'"
+   },
+   "group": "win",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 24,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|comma",
+   "modmask": 65,
+   "key": "comma",
+   "chord": "SUPER + SHIFT + comma",
+   "submap": "",
+   "family": "super",
+   "description": "Dismiss all notifications",
+   "action": {
+    "id": "bind:Dismiss all notifications",
+    "name": "Dismiss all notifications",
+    "command": "omarchy-shell 'notifications' 'dismissAll'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 25,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|comma",
+   "modmask": 68,
+   "key": "comma",
+   "chord": "SUPER + CTRL + comma",
+   "submap": "",
+   "family": "super",
+   "description": "Control notifications with the keyboard",
+   "action": {
+    "id": "bind:Control notifications with the keyboard",
+    "name": "Control notifications with the keyboard",
+    "command": "omarchy-shell 'notifications' 'keyboard'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|comma",
+   "modmask": 72,
+   "key": "comma",
+   "chord": "SUPER + ALT + comma",
+   "submap": "",
+   "family": "super",
+   "description": "Dismiss last notification",
+   "action": {
+    "id": "bind:Dismiss last notification",
+    "name": "Dismiss last notification",
+    "command": "omarchy-shell 'notifications' 'dismissOne'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|comma",
+   "modmask": 73,
+   "key": "comma",
+   "chord": "SUPER + ALT + SHIFT + comma",
+   "submap": "",
+   "family": "super",
+   "description": "Open notification history",
+   "action": {
+    "id": "bind:Open notification history",
+    "name": "Open notification history",
+    "command": "omarchy-shell 'notifications' 'showHistory'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 28,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|76|comma",
+   "modmask": 76,
+   "key": "comma",
+   "chord": "SUPER + CTRL + ALT + comma",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle silencing notifications",
+   "action": {
+    "id": "bind:Toggle silencing notifications",
+    "name": "Toggle silencing notifications",
+    "command": "omarchy-toggle-notification-silencing"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 29,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|I",
+   "modmask": 68,
+   "key": "I",
+   "chord": "SUPER + CTRL + I",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle locking on idle",
+   "action": {
+    "id": "bind:Toggle locking on idle",
+    "name": "Toggle locking on idle",
+    "command": "omarchy-toggle-idle"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 31,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|Delete",
+   "modmask": 68,
+   "key": "Delete",
+   "chord": "SUPER + CTRL + Delete",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle laptop display",
+   "action": {
+    "id": "bind:Toggle laptop display",
+    "name": "Toggle laptop display",
+    "command": "omarchy-hyprland-monitor-internal toggle"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 32,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|76|Delete",
+   "modmask": 76,
+   "key": "Delete",
+   "chord": "SUPER + CTRL + ALT + Delete",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle laptop display mirroring",
+   "action": {
+    "id": "bind:Toggle laptop display mirroring",
+    "name": "Toggle laptop display mirroring",
+    "command": "omarchy-hyprland-monitor-internal-mirror toggle"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 33,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|0|switch:on:Lid Switch",
+   "modmask": 0,
+   "key": "switch:on:Lid Switch",
+   "chord": "switch:on:Lid Switch",
+   "submap": "",
+   "family": "plain",
+   "description": "",
+   "action": {
+    "id": "bind:unnamed",
+    "name": "(no description)",
+    "command": "omarchy-system-lid-close"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": false,
+    "line": 34,
+    "writesTo": null,
+    "readOnlyReason": "lid and switch binds are read-only"
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|switch:off:Lid Switch",
+   "modmask": 0,
+   "key": "switch:off:Lid Switch",
+   "chord": "switch:off:Lid Switch",
+   "submap": "",
+   "family": "plain",
+   "description": "",
+   "action": {
+    "id": "bind:unnamed",
+    "name": "(no description)",
+    "command": "omarchy-hyprland-monitor-clamshell"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": false,
+    "line": 35,
+    "writesTo": null,
+    "readOnlyReason": "lid and switch binds are read-only"
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|switch:on:Apple SMC power/lid events",
+   "modmask": 0,
+   "key": "switch:on:Apple SMC power/lid events",
+   "chord": "switch:on:Apple SMC power/lid events",
+   "submap": "",
+   "family": "plain",
+   "description": "",
+   "action": {
+    "id": "bind:unnamed",
+    "name": "(no description)",
+    "command": "omarchy-system-lid-close"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": false,
+    "line": 37,
+    "writesTo": null,
+    "readOnlyReason": "lid and switch binds are read-only"
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|switch:off:Apple SMC power/lid events",
+   "modmask": 0,
+   "key": "switch:off:Apple SMC power/lid events",
+   "chord": "switch:off:Apple SMC power/lid events",
+   "submap": "",
+   "family": "plain",
+   "description": "",
+   "action": {
+    "id": "bind:unnamed",
+    "name": "(no description)",
+    "command": "omarchy-hyprland-monitor-clamshell"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": false,
+    "line": 38,
+    "writesTo": null,
+    "readOnlyReason": "lid and switch binds are read-only"
+   },
+   "mouse": false,
+   "flags": [
+    "locked"
+   ]
+  },
+  {
+   "id": "|0|PRINT",
+   "modmask": 0,
+   "key": "PRINT",
+   "chord": "PRINT",
+   "submap": "",
+   "family": "plain",
+   "description": "Screenshot",
+   "action": {
+    "id": "media.screenshot",
+    "name": "Capture Screenshot",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-capture-screenshot"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 40,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|76|C",
+   "modmask": 76,
+   "key": "C",
+   "chord": "SUPER + CTRL + ALT + C",
+   "submap": "",
+   "family": "super",
+   "description": "Screenshot",
+   "action": {
+    "id": "media.screenshot",
+    "name": "Capture Screenshot",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-capture-screenshot"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 41,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|8|PRINT",
+   "modmask": 8,
+   "key": "PRINT",
+   "chord": "ALT + PRINT",
+   "submap": "",
+   "family": "plain",
+   "description": "Screenrecording",
+   "action": {
+    "id": "media.screenrecord",
+    "name": "Toggle Screenrecording",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-capture-screenrecording --stop-recording || omarchy-menu toggle trigger.capture.screenrecord"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 42,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|code:34",
+   "modmask": 72,
+   "key": "code:34",
+   "chord": "SUPER + ALT + code:34",
+   "submap": "",
+   "family": "super",
+   "description": "Make webcam overlay smaller",
+   "action": {
+    "id": "bind:Make webcam overlay smaller",
+    "name": "Make webcam overlay smaller",
+    "command": "omarchy-capture-webcam-resize smaller"
+   },
+   "group": "cap",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 43,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|code:35",
+   "modmask": 72,
+   "key": "code:35",
+   "chord": "SUPER + ALT + code:35",
+   "submap": "",
+   "family": "super",
+   "description": "Make webcam overlay larger",
+   "action": {
+    "id": "bind:Make webcam overlay larger",
+    "name": "Make webcam overlay larger",
+    "command": "omarchy-capture-webcam-resize larger"
+   },
+   "group": "cap",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 44,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|PRINT",
+   "modmask": 64,
+   "key": "PRINT",
+   "chord": "SUPER + PRINT",
+   "submap": "",
+   "family": "super",
+   "description": "Color picker",
+   "action": {
+    "id": "media.color_picker",
+    "name": "Color Picker",
+    "source": "omarchy",
+    "group": "media",
+    "command": "pkill hyprpicker || hyprpicker -a"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 45,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|PRINT",
+   "modmask": 68,
+   "key": "PRINT",
+   "chord": "SUPER + CTRL + PRINT",
+   "submap": "",
+   "family": "super",
+   "description": "Extract text (OCR) from screenshot",
+   "action": {
+    "id": "media.ocr_text",
+    "name": "OCR Text from Screen",
+    "source": "omarchy",
+    "group": "media",
+    "command": "omarchy-capture-text"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 46,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|S",
+   "modmask": 68,
+   "key": "S",
+   "chord": "SUPER + CTRL + S",
+   "submap": "",
+   "family": "super",
+   "description": "Share",
+   "action": {
+    "id": "bind:Share",
+    "name": "Share",
+    "command": "omarchy-menu toggle 'share'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 100,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|PERIOD",
+   "modmask": 68,
+   "key": "PERIOD",
+   "chord": "SUPER + CTRL + PERIOD",
+   "submap": "",
+   "family": "super",
+   "description": "Transcode",
+   "action": {
+    "id": "bind:Transcode",
+    "name": "Transcode",
+    "command": "omarchy-transcode"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 102,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|R",
+   "modmask": 68,
+   "key": "R",
+   "chord": "SUPER + CTRL + R",
+   "submap": "",
+   "family": "super",
+   "description": "Set reminder",
+   "action": {
+    "id": "bind:Set reminder",
+    "name": "Set reminder",
+    "command": "omarchy-menu toggle 'reminder-set'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 104,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|76|R",
+   "modmask": 76,
+   "key": "R",
+   "chord": "SUPER + CTRL + ALT + R",
+   "submap": "",
+   "family": "super",
+   "description": "Show reminders",
+   "action": {
+    "id": "bind:Show reminders",
+    "name": "Show reminders",
+    "command": "omarchy-reminder show"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 105,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|69|R",
+   "modmask": 69,
+   "key": "R",
+   "chord": "SUPER + CTRL + SHIFT + R",
+   "submap": "",
+   "family": "super",
+   "description": "Clear reminders",
+   "action": {
+    "id": "bind:Clear reminders",
+    "name": "Clear reminders",
+    "command": "omarchy-reminder clear"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 106,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|76|T",
+   "modmask": 76,
+   "key": "T",
+   "chord": "SUPER + CTRL + ALT + T",
+   "submap": "",
+   "family": "super",
+   "description": "Show time",
+   "action": {
+    "id": "bind:Show time",
+    "name": "Show time",
+    "command": "omarchy-notification-time"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 108,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|76|B",
+   "modmask": 76,
+   "key": "B",
+   "chord": "SUPER + CTRL + ALT + B",
+   "submap": "",
+   "family": "super",
+   "description": "Show battery remaining",
+   "action": {
+    "id": "bind:Show battery remaining",
+    "name": "Show battery remaining",
+    "command": "omarchy-notification-battery"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 109,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|76|W",
+   "modmask": 76,
+   "key": "W",
+   "chord": "SUPER + CTRL + ALT + W",
+   "submap": "",
+   "family": "super",
+   "description": "Toggle weather",
+   "action": {
+    "id": "bind:Toggle weather",
+    "name": "Toggle weather",
+    "command": "omarchy-notification-weather"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 110,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|69|A",
+   "modmask": 69,
+   "key": "A",
+   "chord": "SUPER + CTRL + SHIFT + A",
+   "submap": "",
+   "family": "super",
+   "description": "Agent",
+   "action": {
+    "id": "bind:Agent",
+    "name": "Agent",
+    "command": "omarchy-agent --pick"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 112,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|A",
+   "modmask": 68,
+   "key": "A",
+   "chord": "SUPER + CTRL + A",
+   "submap": "",
+   "family": "super",
+   "description": "Audio",
+   "action": {
+    "id": "bind:Audio",
+    "name": "Audio",
+    "command": "omarchy-shell shell toggle 'omarchy.audio'"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 113,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|B",
+   "modmask": 68,
+   "key": "B",
+   "chord": "SUPER + CTRL + B",
+   "submap": "",
+   "family": "super",
+   "description": "Bluetooth",
+   "action": {
+    "id": "bind:Bluetooth",
+    "name": "Bluetooth",
+    "command": "omarchy-shell shell toggle 'omarchy.bluetooth'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 114,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|D",
+   "modmask": 68,
+   "key": "D",
+   "chord": "SUPER + CTRL + D",
+   "submap": "",
+   "family": "super",
+   "description": "Display",
+   "action": {
+    "id": "bind:Display",
+    "name": "Display",
+    "command": "omarchy-shell shell toggle 'omarchy.monitor'"
+   },
+   "group": "media",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 115,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|76|D",
+   "modmask": 76,
+   "key": "D",
+   "chord": "SUPER + CTRL + ALT + D",
+   "submap": "",
+   "family": "super",
+   "description": "Calendar",
+   "action": {
+    "id": "bind:Calendar",
+    "name": "Calendar",
+    "command": "omarchy-shell shell toggle 'omarchy.clock'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 116,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|76|E",
+   "modmask": 76,
+   "key": "E",
+   "chord": "SUPER + CTRL + ALT + E",
+   "submap": "",
+   "family": "super",
+   "description": "World clock",
+   "action": {
+    "id": "bind:World clock",
+    "name": "World clock",
+    "command": "omarchy-shell shell toggle 'omarchy.elsewhen'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 117,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|N",
+   "modmask": 68,
+   "key": "N",
+   "chord": "SUPER + CTRL + N",
+   "submap": "",
+   "family": "super",
+   "description": "Network",
+   "action": {
+    "id": "bind:Network",
+    "name": "Network",
+    "command": "omarchy-shell shell toggle 'omarchy.network'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 118,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|P",
+   "modmask": 68,
+   "key": "P",
+   "chord": "SUPER + CTRL + P",
+   "submap": "",
+   "family": "super",
+   "description": "Power",
+   "action": {
+    "id": "bind:Power",
+    "name": "Power",
+    "command": "omarchy-shell shell toggle 'omarchy.power'"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 119,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|T",
+   "modmask": 65,
+   "key": "T",
+   "chord": "SUPER + SHIFT + T",
+   "submap": "",
+   "family": "super",
+   "description": "Activity",
+   "action": {
+    "id": "bind:Activity",
+    "name": "Activity",
+    "command": "omarchy-launch-tui 'btop'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 120,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|code:10",
+   "modmask": 68,
+   "key": "code:10",
+   "chord": "SUPER + CTRL + code:10",
+   "submap": "",
+   "family": "super",
+   "description": "Bar panel 1",
+   "action": {
+    "id": "bind:Bar panel 1",
+    "name": "Bar panel 1",
+    "command": "omarchy-shell -q shell togglePanelAt right 1"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 127,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|code:11",
+   "modmask": 68,
+   "key": "code:11",
+   "chord": "SUPER + CTRL + code:11",
+   "submap": "",
+   "family": "super",
+   "description": "Bar panel 2",
+   "action": {
+    "id": "bind:Bar panel 2",
+    "name": "Bar panel 2",
+    "command": "omarchy-shell -q shell togglePanelAt right 2"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 127,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|code:12",
+   "modmask": 68,
+   "key": "code:12",
+   "chord": "SUPER + CTRL + code:12",
+   "submap": "",
+   "family": "super",
+   "description": "Bar panel 3",
+   "action": {
+    "id": "bind:Bar panel 3",
+    "name": "Bar panel 3",
+    "command": "omarchy-shell -q shell togglePanelAt right 3"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 127,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|code:13",
+   "modmask": 68,
+   "key": "code:13",
+   "chord": "SUPER + CTRL + code:13",
+   "submap": "",
+   "family": "super",
+   "description": "Bar panel 4",
+   "action": {
+    "id": "bind:Bar panel 4",
+    "name": "Bar panel 4",
+    "command": "omarchy-shell -q shell togglePanelAt right 4"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 127,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|code:14",
+   "modmask": 68,
+   "key": "code:14",
+   "chord": "SUPER + CTRL + code:14",
+   "submap": "",
+   "family": "super",
+   "description": "Bar panel 5",
+   "action": {
+    "id": "bind:Bar panel 5",
+    "name": "Bar panel 5",
+    "command": "omarchy-shell -q shell togglePanelAt right 5"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 127,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|code:15",
+   "modmask": 68,
+   "key": "code:15",
+   "chord": "SUPER + CTRL + code:15",
+   "submap": "",
+   "family": "super",
+   "description": "Bar panel 6",
+   "action": {
+    "id": "bind:Bar panel 6",
+    "name": "Bar panel 6",
+    "command": "omarchy-shell -q shell togglePanelAt right 6"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 127,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|code:16",
+   "modmask": 68,
+   "key": "code:16",
+   "chord": "SUPER + CTRL + code:16",
+   "submap": "",
+   "family": "super",
+   "description": "Bar panel 7",
+   "action": {
+    "id": "bind:Bar panel 7",
+    "name": "Bar panel 7",
+    "command": "omarchy-shell -q shell togglePanelAt right 7"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 127,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|code:17",
+   "modmask": 68,
+   "key": "code:17",
+   "chord": "SUPER + CTRL + code:17",
+   "submap": "",
+   "family": "super",
+   "description": "Bar panel 8",
+   "action": {
+    "id": "bind:Bar panel 8",
+    "name": "Bar panel 8",
+    "command": "omarchy-shell -q shell togglePanelAt right 8"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 127,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|code:18",
+   "modmask": 68,
+   "key": "code:18",
+   "chord": "SUPER + CTRL + code:18",
+   "submap": "",
+   "family": "super",
+   "description": "Bar panel 9",
+   "action": {
+    "id": "bind:Bar panel 9",
+    "name": "Bar panel 9",
+    "command": "omarchy-shell -q shell togglePanelAt right 9"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 127,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|Z",
+   "modmask": 68,
+   "key": "Z",
+   "chord": "SUPER + CTRL + Z",
+   "submap": "",
+   "family": "super",
+   "description": "Zoom in",
+   "action": {
+    "id": "bind:Zoom in",
+    "name": "Zoom in"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 134,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|76|Z",
+   "modmask": 76,
+   "key": "Z",
+   "chord": "SUPER + CTRL + ALT + Z",
+   "submap": "",
+   "family": "super",
+   "description": "Reset zoom",
+   "action": {
+    "id": "bind:Reset zoom",
+    "name": "Reset zoom"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 139,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|L",
+   "modmask": 68,
+   "key": "L",
+   "chord": "SUPER + CTRL + L",
+   "submap": "",
+   "family": "super",
+   "description": "Lock system",
+   "action": {
+    "id": "sys.lock",
+    "name": "Lock System",
+    "source": "omarchy",
+    "group": "sys",
+    "command": "omarchy-system-lock"
+   },
+   "group": "sys",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/utilities.lua",
+    "editable": true,
+    "line": 143,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|64|RETURN",
+   "modmask": 64,
+   "key": "RETURN",
+   "chord": "SUPER + RETURN",
+   "submap": "",
+   "family": "super",
+   "description": "Terminal",
+   "action": {
+    "id": "app.terminal",
+    "name": "Terminal",
+    "source": "omarchy",
+    "group": "apps",
+    "command": "omarchy-launch-terminal"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 2,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|RETURN",
+   "modmask": 65,
+   "key": "RETURN",
+   "chord": "SUPER + SHIFT + RETURN",
+   "submap": "",
+   "family": "super",
+   "description": "Browser",
+   "action": {
+    "id": "app.browser",
+    "name": "Browser",
+    "source": "omarchy",
+    "group": "apps",
+    "command": "omarchy-launch-browser"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 3,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|F",
+   "modmask": 65,
+   "key": "F",
+   "chord": "SUPER + SHIFT + F",
+   "submap": "",
+   "family": "super",
+   "description": "File manager",
+   "action": {
+    "id": "app.file_manager",
+    "name": "File Manager",
+    "source": "omarchy",
+    "group": "apps",
+    "command": "omarchy-launch-nautilus"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 4,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|F",
+   "modmask": 73,
+   "key": "F",
+   "chord": "SUPER + ALT + SHIFT + F",
+   "submap": "",
+   "family": "super",
+   "description": "File manager (cwd)",
+   "action": {
+    "id": "app.file_manager_cwd",
+    "name": "File Manager (Active CWD)",
+    "source": "omarchy",
+    "group": "apps",
+    "command": "omarchy-launch-nautilus-cwd"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 5,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|B",
+   "modmask": 65,
+   "key": "B",
+   "chord": "SUPER + SHIFT + B",
+   "submap": "",
+   "family": "super",
+   "description": "Browser",
+   "action": {
+    "id": "app.browser",
+    "name": "Browser",
+    "source": "omarchy",
+    "group": "apps",
+    "command": "omarchy-launch-browser"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 6,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|B",
+   "modmask": 73,
+   "key": "B",
+   "chord": "SUPER + ALT + SHIFT + B",
+   "submap": "",
+   "family": "super",
+   "description": "Browser (private)",
+   "action": {
+    "id": "bind:Browser (private)",
+    "name": "Browser (private)",
+    "command": "omarchy-launch-browser --private"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 7,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|N",
+   "modmask": 65,
+   "key": "N",
+   "chord": "SUPER + SHIFT + N",
+   "submap": "",
+   "family": "super",
+   "description": "Editor",
+   "action": {
+    "id": "app.editor",
+    "name": "Code Editor",
+    "source": "omarchy",
+    "group": "apps",
+    "command": "omarchy-launch-editor"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 8,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|72|RETURN",
+   "modmask": 72,
+   "key": "RETURN",
+   "chord": "SUPER + ALT + RETURN",
+   "submap": "",
+   "family": "super",
+   "description": "Tmux",
+   "action": {
+    "id": "bind:Tmux",
+    "name": "Tmux",
+    "command": "omarchy-launch-terminal-tmux"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 12,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|68|RETURN",
+   "modmask": 68,
+   "key": "RETURN",
+   "chord": "SUPER + CTRL + RETURN",
+   "submap": "",
+   "family": "super",
+   "description": "Herdr",
+   "action": {
+    "id": "bind:Herdr",
+    "name": "Herdr",
+    "command": "omarchy-launch-terminal-herdr"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 13,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|Q",
+   "modmask": 65,
+   "key": "Q",
+   "chord": "SUPER + SHIFT + Q",
+   "submap": "",
+   "family": "super",
+   "description": "Calculator",
+   "action": {
+    "id": "app.calculator",
+    "name": "Calculator",
+    "source": "omarchy",
+    "group": "apps",
+    "command": "omacalc"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 14,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|0|XF86Calculator",
+   "modmask": 0,
+   "key": "XF86Calculator",
+   "chord": "XF86Calculator",
+   "submap": "",
+   "family": "plain",
+   "description": "Calculator",
+   "action": {
+    "id": "app.calculator",
+    "name": "Calculator",
+    "source": "omarchy",
+    "group": "apps",
+    "command": "omacalc"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 15,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|M",
+   "modmask": 65,
+   "key": "M",
+   "chord": "SUPER + SHIFT + M",
+   "submap": "",
+   "family": "super",
+   "description": "Music",
+   "action": {
+    "id": "bind:Music",
+    "name": "Music",
+    "command": "omarchy-launch-spotify"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 16,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|M",
+   "modmask": 73,
+   "key": "M",
+   "chord": "SUPER + ALT + SHIFT + M",
+   "submap": "",
+   "family": "super",
+   "description": "Music TUI",
+   "action": {
+    "id": "bind:Music TUI",
+    "name": "Music TUI",
+    "command": "omarchy-launch-or-focus-tui 'cliamp'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 17,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|G",
+   "modmask": 65,
+   "key": "G",
+   "chord": "SUPER + SHIFT + G",
+   "submap": "",
+   "family": "super",
+   "description": "Signal",
+   "action": {
+    "id": "bind:Signal",
+    "name": "Signal",
+    "command": "omarchy-launch-signal"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 21,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|O",
+   "modmask": 65,
+   "key": "O",
+   "chord": "SUPER + SHIFT + O",
+   "submap": "",
+   "family": "super",
+   "description": "Obsidian",
+   "action": {
+    "id": "bind:Obsidian",
+    "name": "Obsidian",
+    "command": "omarchy-launch-or-focus '^obsidian$' 'uwsm-app -- obsidian'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 22,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|W",
+   "modmask": 65,
+   "key": "W",
+   "chord": "SUPER + SHIFT + W",
+   "submap": "",
+   "family": "super",
+   "description": "Omawrite",
+   "action": {
+    "id": "bind:Omawrite",
+    "name": "Omawrite",
+    "command": "uwsm-app -- omawrite"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 23,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|SLASH",
+   "modmask": 65,
+   "key": "SLASH",
+   "chord": "SUPER + SHIFT + SLASH",
+   "submap": "",
+   "family": "super",
+   "description": "Passwords",
+   "action": {
+    "id": "bind:Passwords",
+    "name": "Passwords",
+    "command": "omarchy-launch-1password"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 24,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|A",
+   "modmask": 65,
+   "key": "A",
+   "chord": "SUPER + SHIFT + A",
+   "submap": "",
+   "family": "super",
+   "description": "ChatGPT",
+   "action": {
+    "id": "bind:ChatGPT",
+    "name": "ChatGPT",
+    "command": "omarchy-launch-webapp 'https://chatgpt.com'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 26,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|A",
+   "modmask": 73,
+   "key": "A",
+   "chord": "SUPER + ALT + SHIFT + A",
+   "submap": "",
+   "family": "super",
+   "description": "Grok",
+   "action": {
+    "id": "bind:Grok",
+    "name": "Grok",
+    "command": "omarchy-launch-webapp 'https://grok.com'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 27,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|C",
+   "modmask": 65,
+   "key": "C",
+   "chord": "SUPER + SHIFT + C",
+   "submap": "",
+   "family": "super",
+   "description": "Calendar",
+   "action": {
+    "id": "bind:Calendar",
+    "name": "Calendar",
+    "command": "omarchy-launch-webapp 'https://app.hey.com/calendar/weeks/'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 28,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|E",
+   "modmask": 65,
+   "key": "E",
+   "chord": "SUPER + SHIFT + E",
+   "submap": "",
+   "family": "super",
+   "description": "Email",
+   "action": {
+    "id": "bind:Email",
+    "name": "Email",
+    "command": "omarchy-launch-webapp 'https://app.hey.com'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 29,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|E",
+   "modmask": 73,
+   "key": "E",
+   "chord": "SUPER + ALT + SHIFT + E",
+   "submap": "",
+   "family": "super",
+   "description": "New email",
+   "action": {
+    "id": "bind:New email",
+    "name": "New email",
+    "command": "omarchy-launch-webapp 'https://app.hey.com/messages/new?display=standalone&new_window=true'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 30,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|Y",
+   "modmask": 65,
+   "key": "Y",
+   "chord": "SUPER + SHIFT + Y",
+   "submap": "",
+   "family": "super",
+   "description": "YouTube",
+   "action": {
+    "id": "bind:YouTube",
+    "name": "YouTube",
+    "command": "omarchy-launch-webapp 'https://youtube.com/'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 31,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|G",
+   "modmask": 73,
+   "key": "G",
+   "chord": "SUPER + ALT + SHIFT + G",
+   "submap": "",
+   "family": "super",
+   "description": "WhatsApp",
+   "action": {
+    "id": "bind:WhatsApp",
+    "name": "WhatsApp",
+    "command": "omarchy-launch-or-focus-webapp 'WhatsApp' 'https://web.whatsapp.com/'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 32,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|69|G",
+   "modmask": 69,
+   "key": "G",
+   "chord": "SUPER + CTRL + SHIFT + G",
+   "submap": "",
+   "family": "super",
+   "description": "Google Messages",
+   "action": {
+    "id": "bind:Google Messages",
+    "name": "Google Messages",
+    "command": "omarchy-launch-or-focus-webapp 'Google Messages' 'https://messages.google.com/web/conversations'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 33,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|P",
+   "modmask": 65,
+   "key": "P",
+   "chord": "SUPER + SHIFT + P",
+   "submap": "",
+   "family": "super",
+   "description": "Google Photos",
+   "action": {
+    "id": "bind:Google Photos",
+    "name": "Google Photos",
+    "command": "omarchy-launch-or-focus-webapp 'Google Photos' 'https://photos.google.com/'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 34,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|S",
+   "modmask": 65,
+   "key": "S",
+   "chord": "SUPER + SHIFT + S",
+   "submap": "",
+   "family": "super",
+   "description": "Google Maps",
+   "action": {
+    "id": "bind:Google Maps",
+    "name": "Google Maps",
+    "command": "omarchy-launch-or-focus-webapp 'Google Maps' 'https://maps.google.com/'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 35,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|65|X",
+   "modmask": 65,
+   "key": "X",
+   "chord": "SUPER + SHIFT + X",
+   "submap": "",
+   "family": "super",
+   "description": "X",
+   "action": {
+    "id": "bind:X",
+    "name": "X",
+    "command": "omarchy-launch-webapp 'https://x.com/'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 36,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|73|X",
+   "modmask": 73,
+   "key": "X",
+   "chord": "SUPER + ALT + SHIFT + X",
+   "submap": "",
+   "family": "super",
+   "description": "X Post",
+   "action": {
+    "id": "bind:X Post",
+    "name": "X Post",
+    "command": "omarchy-launch-webapp 'https://x.com/compose/post'"
+   },
+   "group": "apps",
+   "source": {
+    "file": "/usr/share/omarchy/default/hypr/bindings/applications.lua",
+    "editable": true,
+    "line": 37,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|32|C",
+   "modmask": 32,
+   "key": "C",
+   "chord": "MOD3 + C",
+   "submap": "",
+   "family": "command",
+   "description": "Copy (Mod3 layer)",
+   "action": {
+    "id": "bind:Copy (Mod3 layer)",
+    "name": "Copy (Mod3 layer)",
+    "command": "wl-copy"
+   },
+   "group": "apps",
+   "source": {
+    "file": "~/.config/hypr/bindings.lua",
+    "editable": false,
+    "line": 30,
+    "writesTo": null,
+    "readOnlyReason": "Command (left Windows, Mod3) binds are read-only"
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "resize|0|ESCAPE",
+   "modmask": 0,
+   "key": "ESCAPE",
+   "chord": "ESCAPE",
+   "submap": "resize",
+   "family": "plain",
+   "description": "",
+   "action": {
+    "id": "bind:unnamed",
+    "name": "(no description)",
+    "lua": "hl.dsp.submap(\"reset\")"
+   },
+   "group": "apps",
+   "source": {
+    "file": "~/.config/hypr/bindings.lua",
+    "editable": false,
+    "line": 31,
+    "writesTo": null,
+    "readOnlyReason": "binds in the resize submap are read-only"
+   },
+   "mouse": false,
+   "flags": []
+  },
+  {
+   "id": "|0|code:66|release",
+   "modmask": 0,
+   "key": "code:66",
+   "chord": "code:66",
+   "submap": "",
+   "family": "plain",
+   "description": "Escape (Caps tap)",
+   "action": {
+    "id": "bind:Escape (Caps tap)",
+    "name": "Escape (Caps tap)"
+   },
+   "group": "apps",
+   "source": {
+    "file": "~/.config/hypr/bindings.lua",
+    "editable": false,
+    "line": 34,
+    "writesTo": null,
+    "readOnlyReason": "keyboard-behaviour binds (ignore_mods, such as the Caps tap) are read-only"
+   },
+   "mouse": false,
+   "flags": [
+    "ignore_mods",
+    "release"
+   ]
+  },
+  {
+   "id": "|72|F12",
+   "modmask": 72,
+   "key": "F12",
+   "chord": "SUPER + ALT + F12",
+   "submap": "",
+   "family": "super",
+   "description": "Notify (every submap)",
+   "action": {
+    "id": "bind:Notify (every submap)",
+    "name": "Notify (every submap)",
+    "command": "notify-send hello"
+   },
+   "group": "sys",
+   "source": {
+    "file": "~/.config/hypr/bindings.lua",
+    "editable": true,
+    "line": 35,
+    "writesTo": "~/.config/hypr/bindings.lua",
+    "readOnlyReason": null
+   },
+   "mouse": false,
+   "flags": [
+    "submap_universal"
+   ]
+  }
+ ],
+ "actions": [
+  {
+   "id": "win.close",
+   "name": "Close Window",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch killactive",
+   "description": "Close currently focused window",
+   "lua": "hl.dsp.window.close()"
+  },
+  {
+   "id": "win.close_all",
+   "name": "Close All Windows",
+   "group": "win",
+   "source": "omarchy",
+   "command": "omarchy-hyprland-window-close-all",
+   "description": "Close all open windows on current workspace"
+  },
+  {
+   "id": "win.fullscreen",
+   "name": "Toggle Fullscreen",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch fullscreen",
+   "description": "Toggle fullscreen state for focused window",
+   "lua": "hl.dsp.window.fullscreen()"
+  },
+  {
+   "id": "win.fullwidth",
+   "name": "Toggle Full Width",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch fullscreen 2",
+   "description": "Expand window across the full screen width",
+   "lua": "hl.dsp.window.fullscreen({ mode = \"maximized\" })"
+  },
+  {
+   "id": "win.floating",
+   "name": "Toggle Window Floating",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch togglefloating",
+   "description": "Toggle between tiling and floating mode",
+   "lua": "hl.dsp.window.float({ action = \"toggle\" })"
+  },
+  {
+   "id": "win.split",
+   "name": "Toggle Split Direction",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch layoutmsg togglesplit",
+   "description": "Toggle window tiling split between horizontal/vertical",
+   "lua": "hl.dsp.layout(\"togglesplit\")"
+  },
+  {
+   "id": "win.popout",
+   "name": "Pop Window Out (Float & Pin)",
+   "group": "win",
+   "source": "omarchy",
+   "command": "omarchy-hyprland-window-pop",
+   "description": "Float focused window and pin it across workspaces"
+  },
+  {
+   "id": "win.pin",
+   "name": "Pin Active Window",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch pin",
+   "description": "Pin focused window across all workspaces",
+   "lua": "hl.dsp.window.pin()"
+  },
+  {
+   "id": "win.transparency",
+   "name": "Toggle Window Transparency",
+   "group": "win",
+   "source": "omarchy",
+   "command": "omarchy-hyprland-window-transparency-toggle",
+   "description": "Toggle transparency for active window"
+  },
+  {
+   "id": "win.gaps",
+   "name": "Toggle Window Gaps",
+   "group": "win",
+   "source": "omarchy",
+   "command": "omarchy-hyprland-window-gaps-toggle",
+   "description": "Toggle inner and outer workspace window gaps"
+  },
+  {
+   "id": "win.focus_left",
+   "name": "Focus Window Left",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movefocus l",
+   "description": "Move focus to the window on the left",
+   "lua": "hl.dsp.focus({ direction = \"l\" })"
+  },
+  {
+   "id": "win.focus_right",
+   "name": "Focus Window Right",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movefocus r",
+   "description": "Move focus to the window on the right",
+   "lua": "hl.dsp.focus({ direction = \"r\" })"
+  },
+  {
+   "id": "win.focus_up",
+   "name": "Focus Window Up",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movefocus u",
+   "description": "Move focus to the window above",
+   "lua": "hl.dsp.focus({ direction = \"u\" })"
+  },
+  {
+   "id": "win.focus_down",
+   "name": "Focus Window Down",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movefocus d",
+   "description": "Move focus to the window below",
+   "lua": "hl.dsp.focus({ direction = \"d\" })"
+  },
+  {
+   "id": "mon.focus_next",
+   "name": "Focus Next Monitor",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch focusmonitor +1",
+   "description": "Switch active focus to the next physical monitor",
+   "lua": "hl.dsp.focus({ monitor = \"+1\" })"
+  },
+  {
+   "id": "win.move_left",
+   "name": "Move Window Left",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movewindow l",
+   "description": "Move active window to the left in tiling layout",
+   "lua": "hl.dsp.window.move({ direction = \"left\" })"
+  },
+  {
+   "id": "win.move_right",
+   "name": "Move Window Right",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movewindow r",
+   "description": "Move active window to the right in tiling layout",
+   "lua": "hl.dsp.window.move({ direction = \"right\" })"
+  },
+  {
+   "id": "win.move_up",
+   "name": "Move Window Up",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movewindow u",
+   "description": "Move active window up in tiling layout",
+   "lua": "hl.dsp.window.move({ direction = \"up\" })"
+  },
+  {
+   "id": "win.move_down",
+   "name": "Move Window Down",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movewindow d",
+   "description": "Move active window down in tiling layout",
+   "lua": "hl.dsp.window.move({ direction = \"down\" })"
+  },
+  {
+   "id": "ws.next",
+   "name": "Next Workspace",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace e+1",
+   "description": "Switch to next workspace",
+   "lua": "hl.dsp.focus({ workspace = \"e+1\" })"
+  },
+  {
+   "id": "ws.prev",
+   "name": "Previous Workspace",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace e-1",
+   "description": "Switch to previous workspace",
+   "lua": "hl.dsp.focus({ workspace = \"e-1\" })"
+  },
+  {
+   "id": "ws.previous_history",
+   "name": "Previous Visited Workspace",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace previous",
+   "description": "Toggle focus back to the previously active workspace",
+   "lua": "hl.dsp.focus({ workspace = \"previous\" })"
+  },
+  {
+   "id": "mon.move_ws_left",
+   "name": "Move Workspace to Left Monitor",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movecurrentworkspacetomonitor l",
+   "description": "Shift current workspace onto the monitor to the left",
+   "lua": "hl.dsp.workspace.move({ monitor = \"l\" })"
+  },
+  {
+   "id": "ws.scratchpad_toggle",
+   "name": "Toggle Special Scratchpad",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch togglespecialworkspace scratchpad",
+   "description": "Toggle overlay special workspace (scratchpad)",
+   "lua": "hl.dsp.workspace.toggle_special(\"scratchpad\")"
+  },
+  {
+   "id": "ws.scratchpad_moveto",
+   "name": "Move to Scratchpad",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspace special:scratchpad",
+   "description": "Move focused window into special scratchpad",
+   "lua": "hl.dsp.window.move({ workspace = \"special:scratchpad\", follow = false })"
+  },
+  {
+   "id": "menu.root",
+   "name": "Omarchy Menu",
+   "group": "sys",
+   "source": "omarchy",
+   "command": "omarchy-menu toggle",
+   "description": "Summon the primary Omarchy launcher menu"
+  },
+  {
+   "id": "menu.apps",
+   "name": "Apps Menu",
+   "group": "sys",
+   "source": "omarchy",
+   "command": "omarchy-menu toggle apps",
+   "description": "Summon the applications list menu"
+  },
+  {
+   "id": "menu.system",
+   "name": "System / Power Menu",
+   "group": "sys",
+   "source": "omarchy",
+   "command": "omarchy-menu toggle system",
+   "description": "Summon the system power/logout menu"
+  },
+  {
+   "id": "menu.keybindings",
+   "name": "Keybindings Helper",
+   "group": "sys",
+   "source": "omarchy",
+   "command": "omarchy-menu-keybindings",
+   "description": "Open keybindings quick selector"
+  },
+  {
+   "id": "shell.emojis",
+   "name": "Emoji Picker",
+   "group": "sys",
+   "source": "omarchy",
+   "command": "omarchy-shell shell toggle omarchy.emojis",
+   "description": "Open full-screen emoji selector overlay"
+  },
+  {
+   "id": "shell.clipboard",
+   "name": "Clipboard Manager",
+   "group": "sys",
+   "source": "omarchy",
+   "command": "omarchy-shell shell toggle omarchy.clipboard",
+   "description": "Open clipboard history overlay"
+  },
+  {
+   "id": "shell.theme",
+   "name": "Theme Menu",
+   "group": "sys",
+   "source": "omarchy",
+   "command": "omarchy-menu toggle theme",
+   "description": "Summon the Omarchy theme switcher"
+  },
+  {
+   "id": "shell.background",
+   "name": "Background Switcher",
+   "group": "sys",
+   "source": "omarchy",
+   "command": "omarchy-menu toggle background",
+   "description": "Summon wallpaper selector overlay"
+  },
+  {
+   "id": "shell.toggle_bar",
+   "name": "Toggle Menu Bar",
+   "group": "sys",
+   "source": "omarchy",
+   "command": "omarchy-toggle-bar",
+   "description": "Show or hide the top status bar"
+  },
+  {
+   "id": "sys.lock",
+   "name": "Lock System",
+   "group": "sys",
+   "source": "omarchy",
+   "command": "omarchy-system-lock",
+   "description": "Trigger session screen lock"
+  },
+  {
+   "id": "sys.screensaver",
+   "name": "Screensaver",
+   "group": "sys",
+   "source": "omarchy",
+   "command": "omarchy-launch-screensaver force",
+   "description": "Start the Omarchy screensaver"
+  },
+  {
+   "id": "app.terminal",
+   "name": "Terminal",
+   "group": "apps",
+   "source": "omarchy",
+   "command": "omarchy-launch-terminal",
+   "description": "Terminal"
+  },
+  {
+   "id": "app.browser",
+   "name": "Browser",
+   "group": "apps",
+   "source": "omarchy",
+   "command": "omarchy-launch-browser",
+   "description": "Browser"
+  },
+  {
+   "id": "app.file_manager",
+   "name": "File Manager",
+   "group": "apps",
+   "source": "omarchy",
+   "command": "omarchy-launch-nautilus",
+   "description": "File manager"
+  },
+  {
+   "id": "app.file_manager_cwd",
+   "name": "File Manager (Active CWD)",
+   "group": "apps",
+   "source": "omarchy",
+   "command": "omarchy-launch-nautilus-cwd",
+   "description": "File manager (cwd)"
+  },
+  {
+   "id": "app.editor",
+   "name": "Code Editor",
+   "group": "apps",
+   "source": "omarchy",
+   "command": "omarchy-launch-editor",
+   "description": "Editor"
+  },
+  {
+   "id": "app.calculator",
+   "name": "Calculator",
+   "group": "apps",
+   "source": "omarchy",
+   "command": "omacalc",
+   "description": "Calculator"
+  },
+  {
+   "id": "media.volume_up",
+   "name": "Volume Up",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-audio-output-volume raise",
+   "description": "Raise audio output volume"
+  },
+  {
+   "id": "media.volume_down",
+   "name": "Volume Down",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-audio-output-volume lower",
+   "description": "Lower audio output volume"
+  },
+  {
+   "id": "media.mute",
+   "name": "Mute Audio",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-audio-output-volume mute-toggle",
+   "description": "Toggle audio output mute"
+  },
+  {
+   "id": "media.mic_mute",
+   "name": "Mute Microphone",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-audio-input-mute",
+   "description": "Toggle audio microphone mute"
+  },
+  {
+   "id": "media.screenshot",
+   "name": "Capture Screenshot",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-capture-screenshot",
+   "description": "Capture screen or interactive slurp region"
+  },
+  {
+   "id": "media.screenrecord",
+   "name": "Toggle Screenrecording",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-capture-screenrecording --stop-recording || omarchy-menu toggle trigger.capture.screenrecord",
+   "description": "Start or stop screenrecording"
+  },
+  {
+   "id": "media.color_picker",
+   "name": "Color Picker",
+   "group": "media",
+   "source": "omarchy",
+   "command": "pkill hyprpicker || hyprpicker -a",
+   "description": "Pick color under cursor to clipboard"
+  },
+  {
+   "id": "media.ocr_text",
+   "name": "OCR Text from Screen",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-capture-text",
+   "description": "Extract text from selected screen area"
+  },
+  {
+   "id": "ws.switch_1",
+   "name": "Switch to Workspace 1",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace 1",
+   "description": "Switch active focus to workspace 1",
+   "lua": "hl.dsp.focus({ workspace = \"1\" })"
+  },
+  {
+   "id": "ws.switch_2",
+   "name": "Switch to Workspace 2",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace 2",
+   "description": "Switch active focus to workspace 2",
+   "lua": "hl.dsp.focus({ workspace = \"2\" })"
+  },
+  {
+   "id": "ws.switch_3",
+   "name": "Switch to Workspace 3",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace 3",
+   "description": "Switch active focus to workspace 3",
+   "lua": "hl.dsp.focus({ workspace = \"3\" })"
+  },
+  {
+   "id": "ws.switch_4",
+   "name": "Switch to Workspace 4",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace 4",
+   "description": "Switch active focus to workspace 4",
+   "lua": "hl.dsp.focus({ workspace = \"4\" })"
+  },
+  {
+   "id": "ws.switch_5",
+   "name": "Switch to Workspace 5",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace 5",
+   "description": "Switch active focus to workspace 5",
+   "lua": "hl.dsp.focus({ workspace = \"5\" })"
+  },
+  {
+   "id": "ws.switch_6",
+   "name": "Switch to Workspace 6",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace 6",
+   "description": "Switch active focus to workspace 6",
+   "lua": "hl.dsp.focus({ workspace = \"6\" })"
+  },
+  {
+   "id": "ws.switch_7",
+   "name": "Switch to Workspace 7",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace 7",
+   "description": "Switch active focus to workspace 7",
+   "lua": "hl.dsp.focus({ workspace = \"7\" })"
+  },
+  {
+   "id": "ws.switch_8",
+   "name": "Switch to Workspace 8",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace 8",
+   "description": "Switch active focus to workspace 8",
+   "lua": "hl.dsp.focus({ workspace = \"8\" })"
+  },
+  {
+   "id": "ws.switch_9",
+   "name": "Switch to Workspace 9",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace 9",
+   "description": "Switch active focus to workspace 9",
+   "lua": "hl.dsp.focus({ workspace = \"9\" })"
+  },
+  {
+   "id": "ws.switch_10",
+   "name": "Switch to Workspace 10",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch workspace 10",
+   "description": "Switch active focus to workspace 10",
+   "lua": "hl.dsp.focus({ workspace = \"10\" })"
+  },
+  {
+   "id": "ws.move_1",
+   "name": "Move Window to Workspace 1",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspace 1",
+   "description": "Move active window to workspace 1",
+   "lua": "hl.dsp.window.move({ workspace = \"1\" })"
+  },
+  {
+   "id": "ws.move_2",
+   "name": "Move Window to Workspace 2",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspace 2",
+   "description": "Move active window to workspace 2",
+   "lua": "hl.dsp.window.move({ workspace = \"2\" })"
+  },
+  {
+   "id": "ws.move_3",
+   "name": "Move Window to Workspace 3",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspace 3",
+   "description": "Move active window to workspace 3",
+   "lua": "hl.dsp.window.move({ workspace = \"3\" })"
+  },
+  {
+   "id": "ws.move_4",
+   "name": "Move Window to Workspace 4",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspace 4",
+   "description": "Move active window to workspace 4",
+   "lua": "hl.dsp.window.move({ workspace = \"4\" })"
+  },
+  {
+   "id": "ws.move_5",
+   "name": "Move Window to Workspace 5",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspace 5",
+   "description": "Move active window to workspace 5",
+   "lua": "hl.dsp.window.move({ workspace = \"5\" })"
+  },
+  {
+   "id": "ws.move_6",
+   "name": "Move Window to Workspace 6",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspace 6",
+   "description": "Move active window to workspace 6",
+   "lua": "hl.dsp.window.move({ workspace = \"6\" })"
+  },
+  {
+   "id": "ws.move_7",
+   "name": "Move Window to Workspace 7",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspace 7",
+   "description": "Move active window to workspace 7",
+   "lua": "hl.dsp.window.move({ workspace = \"7\" })"
+  },
+  {
+   "id": "ws.move_8",
+   "name": "Move Window to Workspace 8",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspace 8",
+   "description": "Move active window to workspace 8",
+   "lua": "hl.dsp.window.move({ workspace = \"8\" })"
+  },
+  {
+   "id": "ws.move_9",
+   "name": "Move Window to Workspace 9",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspace 9",
+   "description": "Move active window to workspace 9",
+   "lua": "hl.dsp.window.move({ workspace = \"9\" })"
+  },
+  {
+   "id": "ws.move_10",
+   "name": "Move Window to Workspace 10",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspace 10",
+   "description": "Move active window to workspace 10",
+   "lua": "hl.dsp.window.move({ workspace = \"10\" })"
+  },
+  {
+   "id": "ws.movesilent_1",
+   "name": "Move Window to Workspace 1 (Silent)",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspacesilent 1",
+   "description": "Move active window to workspace 1 without switching focus",
+   "lua": "hl.dsp.window.move({ workspace = \"1\", follow = false })"
+  },
+  {
+   "id": "ws.movesilent_2",
+   "name": "Move Window to Workspace 2 (Silent)",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspacesilent 2",
+   "description": "Move active window to workspace 2 without switching focus",
+   "lua": "hl.dsp.window.move({ workspace = \"2\", follow = false })"
+  },
+  {
+   "id": "ws.movesilent_3",
+   "name": "Move Window to Workspace 3 (Silent)",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspacesilent 3",
+   "description": "Move active window to workspace 3 without switching focus",
+   "lua": "hl.dsp.window.move({ workspace = \"3\", follow = false })"
+  },
+  {
+   "id": "ws.movesilent_4",
+   "name": "Move Window to Workspace 4 (Silent)",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspacesilent 4",
+   "description": "Move active window to workspace 4 without switching focus",
+   "lua": "hl.dsp.window.move({ workspace = \"4\", follow = false })"
+  },
+  {
+   "id": "ws.movesilent_5",
+   "name": "Move Window to Workspace 5 (Silent)",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspacesilent 5",
+   "description": "Move active window to workspace 5 without switching focus",
+   "lua": "hl.dsp.window.move({ workspace = \"5\", follow = false })"
+  },
+  {
+   "id": "ws.movesilent_6",
+   "name": "Move Window to Workspace 6 (Silent)",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspacesilent 6",
+   "description": "Move active window to workspace 6 without switching focus",
+   "lua": "hl.dsp.window.move({ workspace = \"6\", follow = false })"
+  },
+  {
+   "id": "ws.movesilent_7",
+   "name": "Move Window to Workspace 7 (Silent)",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspacesilent 7",
+   "description": "Move active window to workspace 7 without switching focus",
+   "lua": "hl.dsp.window.move({ workspace = \"7\", follow = false })"
+  },
+  {
+   "id": "ws.movesilent_8",
+   "name": "Move Window to Workspace 8 (Silent)",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspacesilent 8",
+   "description": "Move active window to workspace 8 without switching focus",
+   "lua": "hl.dsp.window.move({ workspace = \"8\", follow = false })"
+  },
+  {
+   "id": "ws.movesilent_9",
+   "name": "Move Window to Workspace 9 (Silent)",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspacesilent 9",
+   "description": "Move active window to workspace 9 without switching focus",
+   "lua": "hl.dsp.window.move({ workspace = \"9\", follow = false })"
+  },
+  {
+   "id": "ws.movesilent_10",
+   "name": "Move Window to Workspace 10 (Silent)",
+   "group": "ws",
+   "source": "omarchy",
+   "command": "hyprctl dispatch movetoworkspacesilent 10",
+   "description": "Move active window to workspace 10 without switching focus",
+   "lua": "hl.dsp.window.move({ workspace = \"10\", follow = false })"
+  },
+  {
+   "id": "win.swap_left",
+   "name": "Swap Window Left",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch swapwindow l",
+   "description": "Swap active window with the window to the left",
+   "lua": "hl.dsp.window.swap({ direction = \"l\" })"
+  },
+  {
+   "id": "win.swap_right",
+   "name": "Swap Window Right",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch swapwindow r",
+   "description": "Swap active window with the window to the right",
+   "lua": "hl.dsp.window.swap({ direction = \"r\" })"
+  },
+  {
+   "id": "win.swap_up",
+   "name": "Swap Window Up",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch swapwindow u",
+   "description": "Swap active window with the window above",
+   "lua": "hl.dsp.window.swap({ direction = \"u\" })"
+  },
+  {
+   "id": "win.swap_down",
+   "name": "Swap Window Down",
+   "group": "win",
+   "source": "omarchy",
+   "command": "hyprctl dispatch swapwindow d",
+   "description": "Swap active window with the window below",
+   "lua": "hl.dsp.window.swap({ direction = \"d\" })"
+  },
+  {
+   "id": "media.play_pause",
+   "name": "Play / Pause Media",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-shell media playPause",
+   "description": "Toggle media playback"
+  },
+  {
+   "id": "media.next_track",
+   "name": "Next Track",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-shell media next",
+   "description": "Skip to next media track"
+  },
+  {
+   "id": "media.prev_track",
+   "name": "Previous Track",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-shell media previous",
+   "description": "Return to previous media track"
+  },
+  {
+   "id": "media.brightness_up",
+   "name": "Raise Brightness",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-brightness-display +5%",
+   "description": "Increase display brightness by 5%"
+  },
+  {
+   "id": "media.brightness_down",
+   "name": "Lower Brightness",
+   "group": "media",
+   "source": "omarchy",
+   "command": "omarchy-brightness-display 5%-",
+   "description": "Decrease display brightness by 5%"
+  },
+  {
+   "id": "app.btop",
+   "name": "btop++ (user copy)",
+   "group": "apps",
+   "source": "app",
+   "command": "gtk-launch btop"
+  },
+  {
+   "id": "app.example-notes",
+   "name": "Example Notes",
+   "group": "apps",
+   "source": "app",
+   "command": "gtk-launch example-notes"
+  },
+  {
+   "id": "app.nvim",
+   "name": "Neovim",
+   "group": "apps",
+   "source": "app",
+   "command": "gtk-launch nvim"
+  },
+  {
+   "id": "custom",
+   "name": "Your own command",
+   "group": "apps",
+   "source": "custom",
+   "command": ""
+  }
+ ],
+ "opener": {
+  "chord": "SUPER + SLASH",
+  "modmask": 64,
+  "key": "SLASH",
+  "free": false,
+  "conflict": [
+   {
+    "id": "|64|SLASH",
+    "description": "Monitor scaling up",
+    "file": "/usr/share/omarchy/default/hypr/bindings/tiling.lua"
+   }
+  ]
+ },
+ "counts": {
+  "live": 250,
+  "binds": 250,
+  "declared": 250,
+  "unattributed": 0,
+  "byFamily": {
+   "super": 201,
+   "plain": 48,
+   "command": 1
+  }
+ }
+}
