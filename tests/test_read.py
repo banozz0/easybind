@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""easybind read contract, tested at the CLI boundary on the fixture tree (tests/fixtures/root).
+"""easybind read contract, tested at the CLI boundary on both fixture trees: the stock tree (tests/fixtures/root,
+golden contract/fixture.json) and the same tree with Mod3 binds (tests/fixtures/root-mod3).
 
   python3 -m pytest -q tests      (from the repo root)
 
@@ -21,22 +22,24 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 ROOT = REPO / "tests/fixtures/root"
 FIXTURE = REPO / "contract/fixture.json"
+MOD3_ROOT = REPO / "tests/fixtures/root-mod3"
 SCHEMA = REPO / "contract/schema.json"
 sys.path.insert(0, str(REPO / "backend"))
 sys.dont_write_bytecode = True
-from easybind.read import program_of  # noqa: E402
+from easybind.keys import family_base  # noqa: E402
+from easybind.read import COMBOS, program_of  # noqa: E402
 from easybind.sources import SCAN, Source  # noqa: E402
 
 
-def run_easybind(*args):
-    """bin/easybind on the fixture root, with a dead HOME and a hyprctl that fails if anything calls it."""
+def run_easybind(*args, root=ROOT):
+    """bin/easybind on a fixture root, with a dead HOME and a hyprctl that fails if anything calls it."""
     with tempfile.TemporaryDirectory() as tmp:
         shim = Path(tmp, "bin")
         shim.mkdir()
         (shim / "hyprctl").write_text("#!/bin/sh\necho 'hyprctl called during a fixture read' >&2\nexit 99\n")
         (shim / "hyprctl").chmod(0o755)
         env = {"PATH": f"{shim}:{os.environ['PATH']}", "HOME": str(Path(tmp, "nohome")),
-               "EASYBIND_CONFIG_ROOT": str(ROOT)}
+               "EASYBIND_CONFIG_ROOT": str(root)}
         return subprocess.run([shutil.which("python3"), str(REPO / "bin/easybind"), *args], capture_output=True,
                               text=True, env=env, timeout=30)
 
@@ -67,17 +70,21 @@ def validate(value, schema, path="$"):
 
 
 class ReadContract(unittest.TestCase):
+    """The stock tree: Omarchy's own binds plus a submap, a Caps tap and a universal bind."""
+    ROOT, FIXTURE = ROOT, FIXTURE
+    FAMILIES = {"super": ("Super", 64), "plain": ("Plain", 0)}
+
     @classmethod
     def setUpClass(cls):
-        out = run_easybind("read", "--json")
+        out = run_easybind("read", "--json", root=cls.ROOT)
         assert out.returncode == 0, out.stdout + out.stderr  # the hyprctl shim fails any live call
         cls.stderr = out.stderr
         cls.data = json.loads(out.stdout)
-        cls.raw = json.loads((ROOT / "hyprctl/binds.json").read_text())
+        cls.raw = json.loads((cls.ROOT / "hyprctl/binds.json").read_text())
         cls.binds = cls.data["binds"]
 
     def test_golden_matches_fixture(self):
-        self.assertEqual(self.data, json.loads(FIXTURE.read_text()))
+        self.assertEqual(self.data, json.loads(self.FIXTURE.read_text()))
 
     def test_every_live_bind_listed_in_order(self):
         self.assertEqual(len(self.binds), len(self.raw))
@@ -96,28 +103,32 @@ class ReadContract(unittest.TestCase):
         self.assertTrue(empty and all(self.binds[self.raw.index(r)]["key"] for r in empty))
 
     def test_families_and_layers(self):
+        """One family per base modmask in the snapshot, named from its modifiers; nothing hard-coded."""
         fams = {f["id"]: f for f in self.data["families"]}
-        self.assertEqual(list(fams), ["super", "plain", "command"])  # no Hyper family
-        self.assertEqual([f["readOnly"] for f in fams.values()], [False, False, True])
-        for fid, base in (("super", 64), ("plain", 0), ("command", 32)):
-            masks = [l["modmask"] for l in fams[fid]["layers"]]
-            self.assertEqual(masks[:8], [base | c for c in (0, 1, 4, 5, 8, 9, 12, 13)])
+        self.assertEqual({fid: (f["name"], f["layers"][0]["modmask"]) for fid, f in fams.items()}, self.FAMILIES)
+        self.assertEqual(list(fams)[:2], ["super", "plain"])
+        self.assertEqual({family_base(r["modmask"]) for r in self.raw}, {base for _, base in self.FAMILIES.values()})
+        self.assertFalse([f for f in fams.values() if "readOnly" in f])
+        for f in fams.values():
+            base = f["layers"][0]["modmask"]
+            self.assertEqual([l["modmask"] for l in f["layers"]], [base | c for c in COMBOS])
         main = [b for b in self.binds if b["submap"] == ""]
         self.assertEqual(sum(l["count"] for f in fams.values() for l in f["layers"]), len(main))
-        self.assertIn(0, [l["count"] for l in fams["super"]["layers"]])  # empty layers kept
+        layers = {l["chord"]: l["count"] for f in fams.values() for l in f["layers"]}
+        for live in ("SUPER", "SUPER + SHIFT", "ALT", "(no modifier)"):
+            self.assertGreater(layers[live], 0, live)
+        self.assertIn(0, [l["count"] for l in fams["super"]["layers"]])  # empty layers kept, for the view to dim
 
     def test_family_inventory(self):
-        main_super = [b for b in self.binds if b["family"] == "super" and b["submap"] == ""]
-        self.assertEqual(len(main_super), sum(1 for r in self.raw if r["modmask"] & 64 and r["submap"] == ""))
-        command = [b for b in self.binds if b["family"] == "command"]
-        raw_command = [r for r in self.raw if r["modmask"] & 32 and not r["modmask"] & 64]
-        self.assertEqual(len(command), len(raw_command))
-        self.assertEqual({b["key"] for b in command}, {"C"})  # the fixture's one synthetic Mod3 bind
-        self.assertTrue(all(not b["source"]["editable"] and b["source"]["writesTo"] is None for b in command))
+        for fid, (_, base) in self.FAMILIES.items():
+            ours = [b for b in self.binds if b["family"] == fid]
+            self.assertEqual(len(ours), sum(1 for r in self.raw if family_base(r["modmask"]) == base), fid)
+        self.assertEqual(self.data["counts"]["byFamily"], {fid: sum(b["family"] == fid for b in self.binds)
+                                                           for fid in self.FAMILIES})
 
     def test_editability(self):
         for b in self.binds:
-            expect = (b["family"] != "command" and not b["mouse"] and b["submap"] == ""
+            expect = (not b["mouse"] and b["submap"] == ""
                       and not b["key"].startswith("switch:") and "ignore_mods" not in b["flags"])
             self.assertEqual(b["source"]["editable"], expect, b["id"])
             self.assertEqual(b["source"]["readOnlyReason"] is None, expect, b["id"])
@@ -155,12 +166,12 @@ class ReadContract(unittest.TestCase):
         schema = json.loads(SCHEMA.read_text())
         self.assertEqual(validate(self.data, schema), [])
         broken = copy.deepcopy(self.data)
-        broken["binds"][0]["family"] = "hyper"
+        broken["binds"][0]["family"] = 3
         del broken["opener"]
         self.assertEqual(len(validate(broken, schema)), 2)
 
     def test_actions_only_what_runs_here(self):
-        out = run_easybind("actions", "--json")
+        out = run_easybind("actions", "--json", root=self.ROOT)
         self.assertEqual(out.returncode, 0, out.stderr)
         acts = json.loads(out.stdout)["actions"]
         self.assertEqual(acts, self.data["actions"])
@@ -170,7 +181,7 @@ class ReadContract(unittest.TestCase):
         self.assertNotIn("app.docker", {a["id"] for a in acts})
         for a in acts:  # every offered command's program is installed in the tree (hyprctl is off the host PATH)
             if a["command"] and not a.get("lua"):
-                self.assertTrue((ROOT / "bin" / program_of(a["command"])).is_file(), a["id"])
+                self.assertTrue((self.ROOT / "bin" / program_of(a["command"])).is_file(), a["id"])
         self.assertEqual([a["name"] for a in acts if a["source"] == "custom"], ["Your own command"])
         apps = [a for a in acts if a["source"] == "app"]
         # the fixture's .desktop files: the user's btop shadows the system one, NoDisplay is left out
@@ -186,10 +197,10 @@ class ReadContract(unittest.TestCase):
         self.assertIsNone(program_of(""))
 
     def test_scan_reads_only_the_fixture_tree(self):
-        _, err = Source.from_root(ROOT).scan(trace=True).communicate(timeout=20)
+        _, err = Source.from_root(self.ROOT).scan(trace=True).communicate(timeout=20)
         traced = [l.split(" ", 1)[1] for l in err.splitlines() if l.startswith("EASYBIND_TRACED ")]
         self.assertTrue(traced)
-        self.assertEqual([t for t in traced if not t.startswith(str(ROOT)) and t != str(SCAN)], [])
+        self.assertEqual([t for t in traced if not t.startswith(str(self.ROOT)) and t != str(SCAN)], [])
 
     def test_lid_switch_and_mouse_not_editable(self):
         odd = [b for b in self.binds if b["mouse"] or b["key"].startswith("switch:")]
@@ -197,6 +208,29 @@ class ReadContract(unittest.TestCase):
 
     def test_fixture_read_never_calls_hyprctl(self):
         self.assertNotIn("hyprctl called", self.stderr)
+
+    def test_text_read(self):
+        out = run_easybind("read", root=self.ROOT)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        for name, _ in self.FAMILIES.values():
+            self.assertIn(f"\n{name}: ", "\n" + out.stdout)
+
+
+class Mod3ReadContract(ReadContract):
+    """The stock tree plus MOD3 binds on two layers: a Mod3 family appears, named like any other and editable."""
+    ROOT, FIXTURE = MOD3_ROOT, REPO / "tests/fixtures/root-mod3.json"
+    FAMILIES = {**ReadContract.FAMILIES, "mod3": ("Mod3", 32)}
+
+    def test_mod3_binds_are_ordinary(self):
+        mod3 = [b for b in self.binds if b["family"] == "mod3"]
+        self.assertEqual({(b["chord"], b["source"]["editable"]) for b in mod3},
+                         {("MOD3 + C", True), ("MOD3 + SHIFT + V", True)})
+        mod3_family = next(f for f in self.data["families"] if f["id"] == "mod3")
+        counts = {l["chord"]: l["count"] for l in mod3_family["layers"]}
+        self.assertEqual((counts["MOD3"], counts["MOD3 + SHIFT"], counts["MOD3 + CTRL"]), (1, 1, 0))
+        text = self.FIXTURE.read_text() + FIXTURE.read_text()
+        for word in ("Command", "left Windows", "lwin", "caps:super", "Level5"):
+            self.assertNotIn(word, text)
 
 
 if __name__ == "__main__":

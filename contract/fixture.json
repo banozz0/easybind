@@ -1,6 +1,6 @@
 {
  "schema": "easybind/1",
- "note": "easybind read contract. Super and Plain are editable and write to ~/.config/hypr/bindings.lua; Command (Mod3) is read-only.",
+ "note": "easybind read contract. Families and layers come from the live modmasks; editable binds write to ~/.config/hypr/bindings.lua.",
  "captureProven": true,
  "capture": {
   "proven": true,
@@ -9,15 +9,14 @@
    "easybind runs standalone (quickshell -p <easybind/qml>), as the spike did; never inside the Omarchy shell.",
    "The inhibitor (Quickshell ShortcutInhibitor) sits on easybind's own overlay window, never a helper window: Hyprland does not return keyboard focus to easybind when a helper surface closes.",
    "It is enabled only while recording and stays enabled until every key is up, so release binds (a modifier tap) never fire when recording ends.",
-   "A bare modifier press (Caps/Super, Shift, Ctrl, Alt) never records a chord.",
+   "A bare modifier press (Super, Shift, Ctrl, Alt) never records a chord.",
    "Escape with no modifiers cancels; easybind also cancels on its own timeout.",
-   "Qt's key modifiers have no Mod3: a left-Windows (Command) chord arrives as a plain key; easybind must not record it as a Plain bind.",
+   "Qt's key modifiers have no Mod3 or Mod5: a key Qt cannot name refuses the recording and never adds a modifier; a chord on those layers is picked on the map instead.",
    "The emergency dont_inhibit bind in `install` must ship with capture.",
    "Capture lives in easybind's QML window; the CLI has no capture verbs. `easybind validate` checks a recorded chord."
   ],
   "unverified": [
-   "The physical Caps key (code:66): wtype cannot inject it; covered by a release+ignore_mods stand-in.",
-   "Left Windows (Mod3, Command): the probe QML has no Level5 key in its modifier list, so a bare left-Windows press may record as the chord itself.",
+   "A tap-only key bound with release + ignore_mods (code:66): wtype cannot inject it; covered by a stand-in.",
    "A bare Super tap during recording: only a Shift-class bare modifier was injected."
   ]
  },
@@ -73,7 +72,6 @@
   {
    "id": "super",
    "name": "Super",
-   "readOnly": false,
    "layers": [
     {
      "modmask": 64,
@@ -120,7 +118,6 @@
   {
    "id": "plain",
    "name": "Plain",
-   "readOnly": false,
    "layers": [
     {
      "modmask": 0,
@@ -161,53 +158,6 @@
      "modmask": 13,
      "chord": "CTRL + ALT + SHIFT",
      "count": 1
-    }
-   ]
-  },
-  {
-   "id": "command",
-   "name": "Command",
-   "readOnly": true,
-   "layers": [
-    {
-     "modmask": 32,
-     "chord": "MOD3",
-     "count": 1
-    },
-    {
-     "modmask": 33,
-     "chord": "MOD3 + SHIFT",
-     "count": 0
-    },
-    {
-     "modmask": 36,
-     "chord": "MOD3 + CTRL",
-     "count": 0
-    },
-    {
-     "modmask": 37,
-     "chord": "MOD3 + CTRL + SHIFT",
-     "count": 0
-    },
-    {
-     "modmask": 40,
-     "chord": "MOD3 + ALT",
-     "count": 0
-    },
-    {
-     "modmask": 41,
-     "chord": "MOD3 + ALT + SHIFT",
-     "count": 0
-    },
-    {
-     "modmask": 44,
-     "chord": "MOD3 + CTRL + ALT",
-     "count": 0
-    },
-    {
-     "modmask": 45,
-     "chord": "MOD3 + CTRL + ALT + SHIFT",
-     "count": 0
     }
    ]
   }
@@ -6323,30 +6273,6 @@
    "flags": []
   },
   {
-   "id": "|32|C",
-   "modmask": 32,
-   "key": "C",
-   "chord": "MOD3 + C",
-   "submap": "",
-   "family": "command",
-   "description": "Copy (Mod3 layer)",
-   "action": {
-    "id": "bind:Copy (Mod3 layer)",
-    "name": "Copy (Mod3 layer)",
-    "command": "wl-copy"
-   },
-   "group": "apps",
-   "source": {
-    "file": "~/.config/hypr/bindings.lua",
-    "editable": false,
-    "line": 30,
-    "writesTo": null,
-    "readOnlyReason": "Command (left Windows, Mod3) binds are read-only"
-   },
-   "mouse": false,
-   "flags": []
-  },
-  {
    "id": "resize|0|ESCAPE",
    "modmask": 0,
    "key": "ESCAPE",
@@ -6363,7 +6289,7 @@
    "source": {
     "file": "~/.config/hypr/bindings.lua",
     "editable": false,
-    "line": 31,
+    "line": 30,
     "writesTo": null,
     "readOnlyReason": "binds in the resize submap are read-only"
    },
@@ -6386,9 +6312,9 @@
    "source": {
     "file": "~/.config/hypr/bindings.lua",
     "editable": false,
-    "line": 34,
+    "line": 33,
     "writesTo": null,
-    "readOnlyReason": "keyboard-behaviour binds (ignore_mods, such as the Caps tap) are read-only"
+    "readOnlyReason": "keyboard-behaviour binds (ignore_mods, such as a tap-only key) are read-only"
    },
    "mouse": false,
    "flags": [
@@ -6413,7 +6339,7 @@
    "source": {
     "file": "~/.config/hypr/bindings.lua",
     "editable": true,
-    "line": 35,
+    "line": 34,
     "writesTo": "~/.config/hypr/bindings.lua",
     "readOnlyReason": null
    },
@@ -7234,14 +7160,13 @@
   ]
  },
  "counts": {
-  "live": 250,
-  "binds": 250,
-  "declared": 250,
+  "live": 249,
+  "binds": 249,
+  "declared": 249,
   "unattributed": 0,
   "byFamily": {
    "super": 201,
-   "plain": 48,
-   "command": 1
+   "plain": 48
   }
  }
 }

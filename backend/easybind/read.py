@@ -9,19 +9,12 @@ from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
-from .keys import ALT, CTRL, MOD3, SHIFT, SUPER, Keymap, chord
+from .keys import ALT, CTRL, SHIFT, SUPER, Keymap, chord, family_base, family_id, family_name
 from .sources import MARKERS, Source, effective
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 COMBOS = sorted(sum(c) for n in range(4) for c in combinations((SHIFT, CTRL, ALT), n))  # 0 1 4 5 8 9 12 13
-WRITES_TO = "~/.config/hypr/bindings.lua"  # Super and Plain edits land in easybind's block here
-
-FAMILIES = [  # (id, name, base modmask, readOnly)
-    ("super", "Super", SUPER, False),  # Caps (caps:super)
-    ("plain", "Plain", 0, False),
-    ("command", "Command", MOD3, True),  # left Windows (lv5:lwin_switch_lock): app commands, never written
-]
-FAMILY_READ_ONLY = {fid: ro for fid, _, _, ro in FAMILIES}
+WRITES_TO = "~/.config/hypr/bindings.lua"  # every edit lands in easybind's block here
 GROUPS = [
     {"id": "apps", "name": "Apps", "color": "#d2ab8d"},
     {"id": "win", "name": "Windows", "color": "#96b7d0"},
@@ -43,18 +36,16 @@ CAPTURE = {
         "Hyprland does not return keyboard focus to easybind when a helper surface closes.",
         "It is enabled only while recording and stays enabled until every key is up, so release binds "
         "(a modifier tap) never fire when recording ends.",
-        "A bare modifier press (Caps/Super, Shift, Ctrl, Alt) never records a chord.",
+        "A bare modifier press (Super, Shift, Ctrl, Alt) never records a chord.",
         "Escape with no modifiers cancels; easybind also cancels on its own timeout.",
-        "Qt's key modifiers have no Mod3: a left-Windows (Command) chord arrives as a plain key; easybind must not "
-        "record it as a Plain bind.",
+        "Qt's key modifiers have no Mod3 or Mod5: a key Qt cannot name refuses the recording and never adds a "
+        "modifier; a chord on those layers is picked on the map instead.",
         "The emergency dont_inhibit bind in `install` must ship with capture.",
         "Capture lives in easybind's QML window; the CLI has no capture verbs. `easybind validate` checks a recorded "
         "chord.",
     ],
     "unverified": [
-        "The physical Caps key (code:66): wtype cannot inject it; covered by a release+ignore_mods stand-in.",
-        "Left Windows (Mod3, Command): the probe QML has no Level5 key in its modifier list, so a bare left-Windows "
-        "press may record as the chord itself.",
+        "A tap-only key bound with release + ignore_mods (code:66): wtype cannot inject it; covered by a stand-in.",
         "A bare Super tap during recording: only a Shift-class bare modifier was injected.",
     ],
 }
@@ -77,14 +68,6 @@ INSTALL = [{
               "easybind shows the bind read-only: no edit changes it (dont_inhibit binds are refused); only the "
               "first-run block write adds it"],
 }]
-
-
-def family_of(modmask):
-    if modmask & SUPER:
-        return "super"
-    if modmask & MOD3:
-        return "command"
-    return "plain"
 
 
 def group_for(text, category=None):
@@ -192,10 +175,14 @@ def actions(src):
     return [a for a in static_actions() + app_actions(src) if runnable(a, src)] + [CUSTOM]
 
 
-def _layers(base, present):
-    masks = [base | c for c in COMBOS]
-    extra = sorted(m for m in present if family_of(m) == family_of(base) and m not in masks)
-    return masks + extra
+def families_of(masks, main):
+    """One family per base modmask in use, Super then Plain then the rest by modmask. Each lists its eight
+    Shift/Ctrl/Alt layers, empty ones included (the view dims them); count is main-map binds only."""
+    bases = sorted({family_base(m) for m in masks}, key=lambda b: (b != SUPER, b != 0, b))
+    return [{"id": family_id(b), "name": family_name(b),
+             "layers": [{"modmask": b | c, "chord": chord(b | c, "").rstrip(" +") or "(no modifier)",
+                         "count": main[b | c]} for c in COMBOS]}
+            for b in bases]
 
 
 def _key_of(row, block):
@@ -208,8 +195,6 @@ def _key_of(row, block):
 
 def blocked(modmask, submap, key, mouse, flags):
     """Why easybind must not write this bind, or None. One rule for read, validate and the write path."""
-    if FAMILY_READ_ONLY[family_of(modmask)] or modmask & MOD3:
-        return "Command (left Windows, Mod3) binds are read-only"
     if submap:
         return f"binds in the {submap} submap are read-only"
     if mouse or key.startswith("mouse"):
@@ -217,7 +202,7 @@ def blocked(modmask, submap, key, mouse, flags):
     if key.startswith("switch:"):
         return "lid and switch binds are read-only"
     if "ignore_mods" in flags:
-        return "keyboard-behaviour binds (ignore_mods, such as the Caps tap) are read-only"
+        return "keyboard-behaviour binds (ignore_mods, such as a tap-only key) are read-only"
     if "dont_inhibit" in flags:
         return "the emergency release bind (dont_inhibit) is read-only: it must survive every edit"
     return None
@@ -302,7 +287,7 @@ class Model:
             matches = by_chord[(sub, mask, key.lower())]
             decl = ([d for d in matches if d["description"] == desc] or matches or [None])[-1]
             unattributed += decl is None
-            fam = family_of(mask)
+            fam = family_id(mask)
             mouse = bool(row["mouse"]) or key.startswith("mouse")
             flags = sorted(set((decl or {}).get("flags", [])) | {f for f, on in (
                 ("release", row["release"]), ("submap_universal", row["submap_universal"] == "true"),
@@ -333,16 +318,13 @@ class Model:
 def read(src=None):
     m = Model(src)
     main = Counter(b["modmask"] for b in m.binds if b["submap"] == "")
-    families = [{"id": fid, "name": name, "readOnly": ro,
-                 "layers": [{"modmask": mm, "chord": chord(mm, "").rstrip(" +") or "(no modifier)", "count": main[mm]}
-                            for mm in _layers(base, main)]}
-                for fid, name, base, ro in FAMILIES]
+    families = families_of({b["modmask"] for b in m.binds}, main)
     by_family = Counter(b["family"] for b in m.binds)
     hits = m.conflicts(SUPER, "SLASH")
     return {
         "schema": "easybind/1",
-        "note": "easybind read contract. Super and Plain are editable and write to " + WRITES_TO +
-                "; Command (Mod3) is read-only.",
+        "note": "easybind read contract. Families and layers come from the live modmasks; editable binds write "
+                "to " + WRITES_TO + ".",
         "captureProven": CAPTURE["proven"],
         "capture": CAPTURE,
         "install": INSTALL,
@@ -354,7 +336,7 @@ def read(src=None):
                    "conflict": [{"id": b["id"], "description": b["description"], "file": b["source"]["file"]}
                                 for b in hits]},
         "counts": {"live": len(m.rows), "binds": len(m.binds), "declared": len(m.decls),
-                   "unattributed": m.unattributed, "byFamily": {fid: by_family[fid] for fid, *_ in FAMILIES}},
+                   "unattributed": m.unattributed, "byFamily": {f["id"]: by_family[f["id"]] for f in families}},
     }
 
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Build the synthetic EASYBIND_CONFIG_ROOT fixture tree from a stock Omarchy install, then regenerate
-contract/fixture.json.
+"""Build the synthetic EASYBIND_CONFIG_ROOT fixture trees from a stock Omarchy install, then regenerate their goldens:
+  <root>        the stock tree, golden contract/fixture.json
+  <root>-mod3   the same tree plus MOD3 binds on two layers, golden tests/fixtures/root-mod3.json
 
   python3 tests/make_fixture.py [--omarchy /usr/share/omarchy] [--root tests/fixtures/root]
 
@@ -14,7 +15,7 @@ Nothing comes from anyone's own config or session:
                                     in the shape `hyprctl binds` prints them: every Lua bind reports dispatcher
                                     __lua with its own arg; a code:NN key leaves the JSON key empty and the text
                                     block carries the whole chord.
-The tree is rebuilt from scratch, so the root must not exist yet: remove the old one first. The tests compare
+The trees are rebuilt from scratch, so neither root may exist yet: remove the old ones first. The tests compare
 `easybind read` on the tree to contract/fixture.json, and check the tree's raw snapshot independently.
 """
 import argparse
@@ -43,12 +44,16 @@ APPS = {  # (where, file name): .desktop text. btop is in both dirs: the user's 
 }
 SYNTHETIC = """
 -- Synthetic test binds (tests/make_fixture.py): one of each kind the tests need that stock Omarchy lacks.
-o.bind("MOD3 + C", "Copy (Mod3 layer)", "wl-copy")
 hl.define_submap("resize", function()
   hl.bind("ESCAPE", hl.dsp.submap("reset"))
 end)
 o.bind("code:66", "Escape (Caps tap)", function() end, { release = true, ignore_mods = true })
 o.bind("SUPER + ALT + F12", "Notify (every submap)", "notify-send hello", { submap_universal = true })
+"""
+MOD3_BINDS = """
+-- Synthetic Mod3 binds (tests/make_fixture.py): a keyboard with a Mod3 modifier, on two of its layers.
+o.bind("MOD3 + C", "Copy (Mod3 layer)", "wl-copy")
+o.bind("MOD3 + SHIFT + V", "Paste (Mod3 Shift layer)", "wl-paste")
 """
 FLAG_FIELDS = (("locked", "locked"), ("release", "release"), ("long_press", "longPress"), ("repeating", "repeat"),
                ("non_consuming", "non_consuming"))
@@ -85,13 +90,25 @@ def snapshot(root):
     return rows
 
 
+def golden(root, out):
+    """Write `easybind read --json` on root to out."""
+    res = subprocess.run([sys.executable, str(REPO / "bin/easybind"), "read", "--json"], capture_output=True,
+                         text=True, env={**os.environ, "EASYBIND_CONFIG_ROOT": str(root)})
+    if res.returncode:
+        sys.exit(res.stdout + res.stderr)
+    out.write_text(res.stdout)
+    print(f"{out.relative_to(REPO)} regenerated ({len(json.loads(res.stdout)['binds'])} binds)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--omarchy", type=Path, default=Path(os.environ.get("OMARCHY_PATH") or "/usr/share/omarchy"))
     ap.add_argument("--root", type=Path, default=REPO / "tests/fixtures/root")
     a = ap.parse_args()
-    if a.root.exists():
-        sys.exit(f"{a.root} exists: remove it first, the tree is rebuilt from scratch")
+    mod3 = a.root.with_name(a.root.name + "-mod3")
+    for r in (a.root, mod3):
+        if r.exists():
+            sys.exit(f"{r} exists: remove it first, the tree is rebuilt from scratch")
     tree = Source.from_root(a.root)
 
     hypr = tree.home / ".config/hypr"
@@ -123,13 +140,13 @@ def main():
     (out / "kb.json").write_text(json.dumps({"layout": "us", "variant": "", "options": ""}, indent=1) + "\n")
     (out / "configerrors.json").write_text("[]\n")  # a clean reload; write tests make it fail
     print(f"{len(snapshot(a.root))} binds → {a.root}")
+    golden(a.root, REPO / "contract/fixture.json")
 
-    res = subprocess.run([sys.executable, str(REPO / "bin/easybind"), "read", "--json"], capture_output=True,
-                         text=True, env={**os.environ, "EASYBIND_CONFIG_ROOT": str(a.root)})
-    if res.returncode:
-        sys.exit(res.stdout + res.stderr)
-    (REPO / "contract/fixture.json").write_text(res.stdout)
-    print(f"contract/fixture.json regenerated ({len(json.loads(res.stdout)['binds'])} binds)")
+    shutil.copytree(a.root, mod3, symlinks=True)
+    with (Source.from_root(mod3).home / ".config/hypr/bindings.lua").open("a") as fh:
+        fh.write(MOD3_BINDS)
+    print(f"{len(snapshot(mod3))} binds → {mod3}")
+    golden(mod3, REPO / "tests/fixtures/root-mod3.json")
 
 
 if __name__ == "__main__":

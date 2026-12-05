@@ -4,7 +4,7 @@ import "../Model.js" as Model
 import ".."
 
 // Offscreen harness for EasybindView at a laptop's logical size (2880x1620 at scale 2 = 1440x810),
-// on the published contract fixture (contract/fixture.json). Run through run.sh: it sets EASYBIND_DATA,
+// on a contract fixture: contract/fixture.json (stock) or tests/fixtures/root-mod3.json. Run through run.sh: it sets EASYBIND_DATA,
 // EASYBIND_WALL and EASYBIND_SHOTS. Edits are applied to a copy of the data here so each render shows the result;
 // the real save path (easybind validate/plan/apply) is EasybindEditor's, proven by tests/qs/run.sh.
 Item {
@@ -36,6 +36,7 @@ Item {
   property int unbindCount: 0
   property int replaceCount: 0
   property int createCount: 0
+  property int lastCreate: -1
   property int changeCount: 0
   property var lastChange: null
 
@@ -83,6 +84,7 @@ Item {
     }
     onCreateRequested: function (m, k, a) {
       stage.createCount++;
+      stage.lastCreate = m;
     }
     onChangeKeyRequested: function (b, m, k, recorded) {
       stage.changeCount++;
@@ -166,9 +168,14 @@ Item {
     }
 
     function test_01_layers_follow_the_contract() {
-      compare(view.model.families.map(function (f) {
+      // Families are whatever modmasks the contract found, Super and Plain first.
+      var names = view.model.families.map(function (f) {
         return f.name;
-      }).join("|"), "Super|Plain|Command");
+      }).join("|");
+      compare(names, stage.fixture.families.map(function (f) {
+        return f.name;
+      }).join("|"));
+      verify(names.indexOf("Super|Plain") === 0, names);
       // D's tab order: base, ⇧, ⌃, ⌥, ⇧⌥, ⌃⌥, ⇧⌃, ⇧⌃⌥.
       compare(view.family.layers.map(function (l) {
         return l.modmask;
@@ -362,31 +369,36 @@ Item {
       shot("easybind-09-bottom-row");
     }
 
-    function test_13_command_layer_is_read_only() {
-      mouseClick(find("easybindFamily2"));
-      compare(find("easybindTitle").text, "Command");
+    function test_13_mod3_layer_is_an_ordinary_family() {
+      var i = view.model.families.map(function (f) {
+        return f.id;
+      }).indexOf("mod3");
+      if (i < 0)
+        skip("no Mod3 binds in this fixture");
+      mouseClick(find("easybindFamily" + i));
+      compare(find("easybindTitle").text, "Mod3");
       compare(view.family.layers.length, 8);
       compare(view.family.layers[0].count, 1);
-      verify(find("easybindKey_super").lit, "left Windows lights as Command");
+      compare(view.family.layers[1].count, 1);
+      verify(!find("easybindKey_super").lit, "no drawn key is Mod3");
+      verify(!find("easybindKey_caps").lit, "Caps is not a modifier here");
       clickKey("c");
       compare(view.mode, "panel");
       compare(find("panelActionName").text, "Copy (Mod3 layer)");
-      verify(!view.editable);
-      verify(!find("easybindSearchBox").visible, "no search on a read-only bind");
-      compare(view.rows.length, 0);
-      keyClick(Qt.Key_Slash);
-      compare(view.mode, "panel", "/ does not open search");
-      keyClick(Qt.Key_R);
-      verify(!view.recording, "R does not record on a read-only bind");
-      keyClick(Qt.Key_Backspace);
-      keyClick(Qt.Key_Delete);
-      keyClick(Qt.Key_C);
-      compare(view.mode, "panel", "C does not start a move");
-      compare(stage.unbindCount, 0);
-      verify(find("easybindNotice").text.indexOf("Read-only") === 0);
-      shot("easybind-10-command-read-only");
+      verify(view.editable, "a Mod3 bind is edited like any other");
+      verify(find("easybindSearchBox").visible);
+      shot("easybind-10-mod3-layer");
+      keyClick(Qt.Key_Escape);
       clickKey("q");
-      compare(view.mode, "board", "a free key on a read-only layer opens nothing");
+      compare(view.mode, "panel", "a free Mod3 key opens");
+      keyClick(Qt.Key_Slash);
+      keyClick(Qt.Key_T);
+      keyClick(Qt.Key_E);
+      keyClick(Qt.Key_R);
+      keyClick(Qt.Key_M);
+      keyClick(Qt.Key_Return);
+      compare(stage.createCount, 1);
+      compare(stage.lastCreate, 32);
     }
 
     function test_14_plain_is_editable_but_bare_keys_are_refused() {
@@ -454,16 +466,16 @@ Item {
     }
 
     function test_17_record_refusals() {
-      // Left Windows (Command, Level5/Mod3): no Qt key or modifier, so it arrives as an unknown key.
+      // A Mod3 or Mod5 key has no Qt key or modifier, so it arrives as an unknown key: refused, never guessed.
       clickKey("s");
       keyClick(Qt.Key_R);
       keyPress(0x01ffffff);
-      verify(!view.recorded, "a bare Left Win press records nothing");
+      verify(!view.recorded, "a bare unnamed key press records nothing");
       keyPress(Qt.Key_C);
       keyRelease(Qt.Key_C);
       keyRelease(0x01ffffff);
       verify(!view.recording);
-      verify(view.notice.indexOf("Command (left Windows)") === 0, view.notice);
+      verify(view.notice.indexOf("easybind cannot record that modifier") === 0, view.notice);
       // A taken chord names its holder.
       keyClick(Qt.Key_R);
       chord(Qt.Key_A, Qt.MetaModifier, Qt.Key_Meta);

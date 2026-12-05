@@ -4927,26 +4927,6 @@
   "non_consuming": false,
   "mouse": false,
   "auto_consuming": false,
-  "has_description": true,
-  "modmask": 32,
-  "submap": "",
-  "submap_universal": "false",
-  "key": "C",
-  "keycode": 0,
-  "catch_all": false,
-  "description": "Copy (Mod3 layer)",
-  "allow_input_capture": false,
-  "dispatcher": "__lua",
-  "arg": "592"
- },
- {
-  "locked": false,
-  "release": false,
-  "longPress": false,
-  "repeat": false,
-  "non_consuming": false,
-  "mouse": false,
-  "auto_consuming": false,
   "has_description": false,
   "modmask": 0,
   "submap": "resize",
@@ -4957,7 +4937,7 @@
   "description": "",
   "allow_input_capture": false,
   "dispatcher": "__lua",
-  "arg": "594"
+  "arg": "592"
  },
  {
   "locked": false,
@@ -4977,7 +4957,7 @@
   "description": "Escape (Caps tap)",
   "allow_input_capture": false,
   "dispatcher": "__lua",
-  "arg": "596"
+  "arg": "594"
  },
  {
   "locked": false,
@@ -4997,6 +4977,6 @@
   "description": "Notify (every submap)",
   "allow_input_capture": false,
   "dispatcher": "__lua",
-  "arg": "598"
+  "arg": "596"
  }
 ]

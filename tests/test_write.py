@@ -142,13 +142,11 @@ class Tree(unittest.TestCase):
     def test_refusals_write_nothing(self):
         self.set_late("SUPER + code:10")
         cases = [
-            ({"op": "set", "chord": "MOD3 + Q", "action": "custom", "command": "x"}, "read-only"),
             ({"op": "set", "chord": "SUPER + code:10", "action": "custom", "command": "x",
               "replaces": "|64|code:10"}, "would not stick"),
             ({"op": "set", "chord": 'SUPER + B")', "action": "custom", "command": "x"}, "not a key"),
             ({"op": "set", "chord": FREE, "action": "nope"}, "unknown action"),
             ({"op": "unbind", "chord": FREE}, "not bound"),
-            ({"op": "unbind", "chord": "MOD3 + C"}, "read-only"),
             ({"op": "drop", "chord": FREE}, "unknown op"),
         ]
         planner = Planner(Model(Source.from_root(self.root)))
@@ -240,10 +238,15 @@ class Tree(unittest.TestCase):
             self.assertIn(word, res["error"])
             self.assertEqual(self.binds.read_bytes(), data)
 
-    def test_emergency_and_mod3_binds_are_read_only(self):
+    def test_mod3_writes_like_any_layer(self):
+        from easybind.read import blocked
+        self.assertIsNone(blocked(32, "", "Q", False, []))
+        rc, res = self.op("plan", op="set", chord="MOD3 + Q", action="custom", command="x")
+        self.assertEqual(rc, 0, res)
+
+    def test_emergency_bind_is_read_only(self):
         from easybind.read import blocked
         self.assertIn("emergency", blocked(64 | 1 | 4 | 8, "", "ESCAPE", False, ["dont_inhibit"]))
-        self.assertIn("Mod3", blocked(64 | 32, "", "Q", False, []))
         m = Model(Source.from_root(self.root))
         fake = {"id": "|77|ESCAPE", "modmask": 77, "key": "ESCAPE", "chord": "SUPER + CTRL + ALT + SHIFT + ESCAPE",
                 "submap": "", "family": "super", "description": "easybind: emergency release", "mouse": False,
@@ -254,8 +257,7 @@ class Tree(unittest.TestCase):
         planner = Planner(m)
         for req in ({"op": "unbind", "chord": fake["chord"]},
                     {"op": "set", "chord": fake["chord"], "action": "custom", "command": "y", "replaces": fake["id"]},
-                    {"op": "move", "from": fake["chord"], "to": FREE},
-                    {"op": "set", "chord": "SUPER + MOD3 + Q", "action": "custom", "command": "y"}):
+                    {"op": "move", "from": fake["chord"], "to": FREE}):
             with self.assertRaises(WriteError, msg=req) as e:
                 planner.plan(req)
             self.assertIn("read-only", str(e.exception), req)

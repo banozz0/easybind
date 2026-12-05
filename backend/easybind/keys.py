@@ -20,6 +20,26 @@ def chord(modmask, key):
     return " + ".join([n for bit, n in MOD_NAMES if modmask & bit] + [key])
 
 
+def family_base(modmask):
+    """A family is every modmask that differs only in Shift, Ctrl and Alt: its base is the rest (0 for Plain)."""
+    return modmask & ~(SHIFT | CTRL | ALT)
+
+
+def _base_names(modmask):
+    base = family_base(modmask)
+    return [n for bit, n in MOD_NAMES if base & bit]
+
+
+def family_id(modmask):
+    """'super', 'mod3', 'super+mod3', or 'plain': the family's base modifiers, named as Hyprland names them."""
+    return "+".join(_base_names(modmask)).lower() or "plain"
+
+
+def family_name(modmask):
+    """'Super', 'Mod3', 'Super + Mod3', or 'Plain'."""
+    return " + ".join(n.capitalize() for n in _base_names(modmask)) or "Plain"
+
+
 def parse_chord(text):
     """'SUPER + SHIFT + code:10' -> (65, 'code:10'); ValueError for anything easybind would not write."""
     parts = [p.strip() for p in str(text).split("+")]

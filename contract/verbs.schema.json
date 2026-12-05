@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "easybind/1/verbs",
  "title": "easybind write verbs",
- "description": "Inputs and outputs of `easybind validate|plan|apply|rollback --json`. Every refusal is exit 2 with {\"error\": \"...\"}; nothing is written on a refusal. Writes go only to ~/.config/hypr/bindings.lua, inside easybind's marked block at its end; bytes outside the block never change. Super and Plain binds only: Command (Mod3), submap, mouse, switch and ignore_mods binds are refused with their read-only reason.",
+ "description": "Inputs and outputs of `easybind validate|plan|apply|rollback --json`. Every refusal is exit 2 with {\"error\": \"...\"}; nothing is written on a refusal. Writes go only to ~/.config/hypr/bindings.lua, inside easybind's marked block at its end; bytes outside the block never change. Main-map key binds on any modifier layer; submap, mouse, switch, ignore_mods and dont_inhibit binds are refused with their read-only reason.",
  "$defs": {
   "op": {
    "description": "--op JSON for plan and apply.",
@@ -68,11 +68,8 @@
      "type": "string"
     },
     "family": {
-     "enum": [
-      "super",
-      "plain",
-      "command"
-     ]
+     "type": "string",
+     "description": "The family's base modifiers, lowercase and joined by +: super, mod3, super+mod3, or plain."
     },
     "ok": {
      "type": "boolean",

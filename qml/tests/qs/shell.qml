@@ -44,7 +44,7 @@ ShellRoot {
       say(view.loaded && c.schema === "easybind/1", "read", (c.binds || []).length + " binds, schema " + c.schema + (c.error ? ", error " + c.error : ""));
       say(view.model.families.map(function (f) {
         return f.name;
-      }).join("|") === "Super|Plain|Command", "families", "");
+      }).join("|") === "Super|Plain", "families", "");
       shot("easybind-t5-01-read");
       // Replace and move touch different binds, so the move's description is the bind's own, not a
       // re-read of the replace (a fixture root's read is a static snapshot).

@@ -3,7 +3,8 @@
 // contract/fixture.json) and the write request easybind sends to `easybind validate/plan/apply`.
 // Pure functions, no Quickshell, no I/O.
 
-var SH = 1, CT = 4, AL = 8, CMD = 32, SU = 64
+// Hyprland modmask bits. UNNAMED is easybind's own (outside Hyprland's eight): a recorded key Qt could not name.
+var SH = 1, CT = 4, AL = 8, M2 = 16, M3 = 32, SU = 64, M5 = 128, UNNAMED = 1 << 16
 
 // The keyboard as drawn: [id, cap, width in units]. 14.6 units wide.
 var ROWS = [
@@ -23,21 +24,22 @@ var ROWS = [
 ]
 var BOARD_UNITS = 14.6
 
-// Modifier keys light up with the layer; they and fn are never bindable targets.
-// The layout assumption carried over: Caps is Super/Mod4, left Windows (id "super") is Command/Mod3.
-var MODKEY = { caps: SU, "super": CMD, lshift: SH, rshift: SH, lctrl: CT, rctrl: CT, lalt: AL, ralt: AL }
+// Modifier keys light up with the layer; they, fn and caps are never bindable targets. The drawn keys are a stock
+// keyboard's: the Windows key is Super. A Mod3 or Mod5 key has no fixed place on it, so nothing lights for those.
+var MODKEY = { "super": SU, lshift: SH, rshift: SH, lctrl: CT, rctrl: CT, lalt: AL, ralt: AL }
+var INERT = { fn: true, caps: true }
 var CAPS = {}
 var KEYS = []          // drawn, bindable key ids (del included: drawn dark until bound)
 ;(function() {
   for (var r = 0; r < ROWS.length; r++) for (var c = 0; c < ROWS[r].length; c++) {
     var k = ROWS[r][c][0]
     CAPS[k] = ROWS[r][c][1]
-    if (!(k in MODKEY) && k !== "fn") KEYS.push(k)
+    if (!isStructural(k)) KEYS.push(k)
   }
 })()
 
 function isModKey(id) { return id in MODKEY }
-function isStructural(id) { return id in MODKEY || id === "fn" }
+function isStructural(id) { return id in MODKEY || id in INERT }
 // del sits dark in D's structure row; it only counts as free/bindable once something is on it.
 function countsAsFree(id) { return KEYS.indexOf(id) >= 0 && id !== "del" }
 
@@ -106,11 +108,10 @@ var RULES = [[/^Switch to workspace (\d+)$/i, "WS $1"], [/^Move window silently 
   [/^github\.com$/, "GitHub"], [/^Bar panel (\d)$/, "Panel $1"], [/^Switch to group window (\d)$/, "Tab $1"],
   [/^Emojis?$/, "Emojis"]]
 
-// What a bind is called on its key and in the panel: its own description (the catalog name is the
-// action's), without the "Command: " prefix the read-only Command binds carry.
+// What a bind is called on its key and in the panel: its own description (the catalog name is the action's).
 function bindName(bind) {
   if (!bind) return ""
-  return String(bind.description || (bind.action ? bind.action.name : "")).replace(/^Command: /, "")
+  return String(bind.description || (bind.action ? bind.action.name : ""))
 }
 
 function shortLabel(name) {
@@ -121,31 +122,27 @@ function shortLabel(name) {
   return s.split(" ")[0].slice(0, 8)
 }
 
-// ---- Modifiers: one table for every name, symbol and chip. Super (Caps) carries the accent, as Hyper
-// did in D; Command is left Windows (Mod3).
+// ---- Modifiers: one table for every name, symbol and chip. A family is its base modifiers (all but Shift, Ctrl
+// and Alt), named as Hyprland names them, in the backend's order (keys.MOD_NAMES); Super carries the accent.
 
 var MODS = [
   { bit: SU, name: "Super", sym: "", base: true, accent: true },
-  { bit: CMD, name: "Command", sym: "", base: true, accent: false },
+  { bit: M3, name: "Mod3", sym: "", base: true, accent: false },
+  { bit: M5, name: "Mod5", sym: "", base: true, accent: false },
+  { bit: M2, name: "Mod2", sym: "", base: true, accent: false },
   { bit: SH, name: "Shift", sym: "⇧", base: false, accent: false },
   { bit: CT, name: "Ctrl", sym: "⌃", base: false, accent: false },
   { bit: AL, name: "Alt", sym: "⌥", base: false, accent: false }
 ]
 function modsOf(modmask) {
-  var out = []
-  for (var i = 0; i < MODS.length; i++) {
-    var m = MODS[i]
-    if ((modmask & m.bit) && !(m.base && out.length)) out.push(m)
-  }
-  return out
+  return MODS.filter(function(m) { return modmask & m.bit })
 }
-function baseMod(modmask) {
-  var m = modsOf(modmask)[0]
-  return m && m.base ? m : null
+function baseNames(modmask) {
+  return modsOf(modmask).filter(function(m) { return m.base }).map(function(m) { return m.name })
 }
+// A family is every modmask that differs only in Shift, Ctrl and Alt (keys.family_base).
 function familyOf(modmask) {
-  var b = baseMod(modmask)
-  return b ? b.name.toLowerCase() : "plain"
+  return modmask & ~(SH | CT | AL)
 }
 function extraSym(modmask) {
   return modsOf(modmask).map(function(m) { return m.sym }).join("")
@@ -158,18 +155,16 @@ function layerName(modmask) {
 function tabLabel(modmask, familyName) { return extraSym(modmask) || familyName }
 // "Super ⇧ A": where else an action already sits.
 function chordText(modmask, keyId) {
-  var b = baseMod(modmask)
-  return [b ? b.name : "", extraSym(modmask), CAPS[keyId] || keyId].filter(function(x) { return x }).join(" ")
+  return baseNames(modmask).concat([extraSym(modmask), CAPS[keyId] || keyId]).filter(function(x) { return x }).join(" ")
 }
 // Chips for the panel header: [{text, accent}]. cap overrides the key's text (off-board keys).
 function chordParts(modmask, keyId, cap) {
   return modsOf(modmask).map(function(m) { return { text: m.name, accent: m.accent } })
     .concat([{ text: cap || CAPS[keyId] || keyId, accent: false }])
 }
-// What a modifier key shows when nothing is on it: caps "Super", left Windows "Command".
+// What a modifier key shows when nothing is on it: the Windows key "Super".
 function restingLabel(keyId) {
-  var b = MODKEY[keyId] ? baseMod(MODKEY[keyId]) : null
-  return b ? b.name : ""
+  return MODKEY[keyId] ? baseNames(MODKEY[keyId]).join(" ") : ""
 }
 
 // ---- Normalize
@@ -222,10 +217,7 @@ function normalize(data) {
   }
   for (var h = 0; h < actions.length; h++)
     hay[actions[h].id] = (String(actions[h].name) + " " + String(actions[h].command || "")).toLowerCase()
-  var readOnlyMasks = {}, editableNames = []
   var families = (data.families || []).map(function(f) {
-    if (f.readOnly) for (var r = 0; r < (f.layers || []).length; r++) readOnlyMasks[f.layers[r].modmask] = true
-    else editableNames.push(f.name)
     var layers = (f.layers || []).map(function(l) { return { modmask: l.modmask, count: count[l.modmask] || 0 } })
     layers.sort(function(x, y) { return layerRank(x.modmask) - layerRank(y.modmask) })
     return { id: f.id, name: f.name, layers: layers }
@@ -235,7 +227,7 @@ function normalize(data) {
     (others[submapBinds[sb].modmask] = others[submapBinds[sb].modmask] || []).push(submapBinds[sb])
   return { total: binds.length + submapBinds.length, submapBinds: submapBinds, others: others,
     families: families, byLayer: byLayer, byAction: byAction, shared: shared, groups: groups, groupList: groupList,
-    actions: actions, hay: hay, binds: binds, readOnlyMasks: readOnlyMasks, editableNames: editableNames,
+    actions: actions, hay: hay, binds: binds,
     captureProven: data.captureProven === true, opener: data.opener || null,
     error: data.error ? String(data.error) : "" }
 }
@@ -260,10 +252,9 @@ function openerHint(model) {
   return { keys: [], text: keys.join(" + ") + " is taken by " + (o.conflict || []).map(function(c) { return c.description }).join(", ") }
 }
 
-// easybind writes only where the data allows it: a read-only family (Plain, Command) or a bind whose
-// source is not editable is shown, never offered for edit, unbind or record. "" means editable.
+// easybind writes only where the data allows it: a bind whose source is not editable is shown, never offered
+// for edit, unbind or record. "" means editable.
 function readOnlyReason(model, modmask, bind) {
-  if (model.readOnlyMasks[modmask]) return "Read-only: easybind edits " + model.editableNames.join(", ") + " binds only."
   if (bind && bind.source && bind.source.editable === false)
     return "Read-only: " + (bind.source.readOnlyReason || "easybind does not write this bind's file.")
   // The opener runs easybind itself: unbinding or moving it from its own panel would strand easybind.
@@ -428,15 +419,14 @@ function step(keyId, dx, dy) {
 var K = { Shift: 0x01000020, Control: 0x01000021, Meta: 0x01000022, Alt: 0x01000023, CapsLock: 0x01000024,
   F1: 0x01000030, Super_L: 0x01000053, Super_R: 0x01000054, Hyper_L: 0x01000056, Hyper_R: 0x01000057,
   AltGr: 0x01001103, Mode_switch: 0x0100117e, unknown: 0x01ffffff }
-var M = { Shift: 0x02000000, Control: 0x04000000, Alt: 0x08000000, Meta: 0x10000000, GroupSwitch: 0x40000000 }
-var LEFT_WIN_CODE = 133   // xkb keycode of left Windows: Level5 under lv5:lwin_switch_lock, Mod3 in Hyprland
-
+var M = { Shift: 0x02000000, Control: 0x04000000, Alt: 0x08000000, Meta: 0x10000000 }
 // A bare modifier (a Caps tap too) never records a chord.
 var BARE = [K.Shift, K.Control, K.Meta, K.Alt, K.CapsLock, K.Super_L, K.Super_R, K.Hyper_L, K.Hyper_R, K.AltGr,
   K.Mode_switch]
 function isBareModifier(key) { return BARE.indexOf(key) >= 0 }
-// Left Windows has no Qt key or modifier: it arrives as an unknown key, by its keycode, or as GroupSwitch.
-function isCommandKey(key, scancode) { return key === K.unknown || key === 0 || scancode === LEFT_WIN_CODE }
+// A key Qt cannot name (a Mod3 or Mod5 key arrives this way: Qt has no such modifiers). While it is held, the
+// recorded chord carries UNNAMED, which targetRefusal turns away: easybind never guesses which modifier it was.
+function isCommandKey(key) { return key === K.unknown || key === 0 }
 
 var QT_KEYS = { 0x01000000: "esc", 0x01000001: "tab", 0x01000003: "bksp", 0x01000004: "ret", 0x01000005: "ret",
   0x01000007: "del", 0x01000012: "left", 0x01000013: "up", 0x01000014: "right", 0x01000015: "down", 0x20: "space",
@@ -451,9 +441,9 @@ function keyIdFromEvent(key, scancode) {
   if (key >= K.F1 && key < K.F1 + 12) return "f" + (key - K.F1 + 1)
   return QT_KEYS[key] || ""
 }
-function modmaskFrom(modifiers, command) {
+function modmaskFrom(modifiers, unnamed) {
   return (modifiers & M.Meta ? SU : 0) | (modifiers & M.Shift ? SH : 0) | (modifiers & M.Control ? CT : 0) |
-    (modifiers & M.Alt ? AL : 0) | (command || (modifiers & M.GroupSwitch) ? CMD : 0)
+    (modifiers & M.Alt ? AL : 0) | (unnamed ? UNNAMED : 0)
 }
 
 // ---- Writes
@@ -461,8 +451,7 @@ function modmaskFrom(modifiers, command) {
 // Why a bind may not go to modmask+keyId (create, move, record); "" when it may.
 function targetRefusal(model, modmask, keyId, bind) {
   if (!keyId) return "That key is not on the board."
-  if (modmask & CMD) return "Command (left Windows) shortcuts are read-only. Record with Caps (Super)."
-  if (model.readOnlyMasks[modmask]) return readOnlyReason(model, modmask, null)
+  if (modmask & UNNAMED) return "easybind cannot record that modifier. Pick the key on its layer's map instead."
   var o = model.opener
   if (o && modmask === o.modmask && keyId === keyIdFor(o.key)) return chordText(modmask, keyId) + " opens easybind."
   // A bare or Shift-only printable key would swallow typing everywhere, easybind's own search included.
@@ -475,7 +464,7 @@ function targetRefusal(model, modmask, keyId, bind) {
 }
 
 // Hyprland's chord order, as the contract writes it: SUPER + CTRL + ALT + SHIFT + key.
-var CHORD_ORDER = [[SU, "SUPER"], [CMD, "MOD3"], [CT, "CTRL"], [AL, "ALT"], [SH, "SHIFT"]]
+var CHORD_ORDER = [[SU, "SUPER"], [M3, "MOD3"], [M5, "MOD5"], [M2, "MOD2"], [CT, "CTRL"], [AL, "ALT"], [SH, "SHIFT"]]
 function hyprChord(modmask, keyId) {
   var p = CHORD_ORDER.filter(function(m) { return modmask & m[0] }).map(function(m) { return m[1] })
   return p.concat([hyprKey(keyId)]).join(" + ")

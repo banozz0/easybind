@@ -2458,16 +2458,6 @@ bindd
 	dispatcher: __lua
 	arg: 590
 
-bindd
-	modmask: 32
-	submap: 
-	key: C
-	keycode: 0
-	catchall: false
-	description: Copy (Mod3 layer)
-	dispatcher: __lua
-	arg: 592
-
 bind
 	modmask: 0
 	submap: resize
@@ -2476,7 +2466,7 @@ bind
 	catchall: false
 	description: 
 	dispatcher: __lua
-	arg: 594
+	arg: 592
 
 bindrd
 	modmask: 0
@@ -2486,7 +2476,7 @@ bindrd
 	catchall: false
 	description: Escape (Caps tap)
 	dispatcher: __lua
-	arg: 596
+	arg: 594
 
 bindd
 	modmask: 72
@@ -2496,4 +2486,4 @@ bindd
 	catchall: false
 	description: Notify (every submap)
 	dispatcher: __lua
-	arg: 598
+	arg: 596

@@ -27,7 +27,6 @@
 -- o.bind("SUPER + PERIOD", nil, { panel = "omarchy.emojis" })
 
 -- Synthetic test binds (tests/make_fixture.py): one of each kind the tests need that stock Omarchy lacks.
-o.bind("MOD3 + C", "Copy (Mod3 layer)", "wl-copy")
 hl.define_submap("resize", function()
   hl.bind("ESCAPE", hl.dsp.submap("reset"))
 end)

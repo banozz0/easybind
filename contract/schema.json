@@ -124,28 +124,22 @@
   },
   "families": {
    "type": "array",
-   "description": "super (Caps, modmask&64), plain (no Super/Mod3), command (left Windows, Mod3=32, read-only). Each has 8 layers: its base modmask plus every combination of SHIFT=1, CTRL=4, ALT=8, empty ones included; a live modmask outside those is appended to its family.",
+   "description": "One family per base modmask found in the live binds (the modmask without SHIFT=1, CTRL=4, ALT=8): Super first, then Plain, then any other (Mod3, Mod5, ...) by modmask. Each has 8 layers: its base plus every combination of SHIFT, CTRL and ALT, empty ones included (count 0).",
    "items": {
     "type": "object",
     "required": [
      "id",
      "name",
-     "readOnly",
      "layers"
     ],
     "properties": {
      "id": {
-      "enum": [
-       "super",
-       "plain",
-       "command"
-      ]
+      "type": "string",
+      "description": "The family's base modifiers, lowercase and joined by +: super, mod3, super+mod3, or plain."
      },
      "name": {
-      "type": "string"
-     },
-     "readOnly": {
-      "type": "boolean"
+      "type": "string",
+      "description": "The base modifiers as shown: Super, Mod3, Super + Mod3, or Plain."
      },
      "layers": {
       "type": "array",
@@ -213,11 +207,8 @@
       "description": "\"\" for the main map."
      },
      "family": {
-      "enum": [
-       "super",
-       "plain",
-       "command"
-      ]
+      "type": "string",
+      "description": "The id of the family its modmask belongs to."
      },
      "description": {
       "type": "string"
@@ -288,7 +279,7 @@
        },
        "editable": {
         "type": "boolean",
-        "description": "Super and Plain main-map key binds; never Command, submap, mouse, switch or ignore_mods binds (readOnlyReason says which)."
+        "description": "Main-map key binds; never submap, mouse, switch, ignore_mods or dont_inhibit binds (readOnlyReason says which)."
        },
        "writesTo": {
         "type": [
@@ -306,7 +297,7 @@
          "string",
          "null"
         ],
-        "description": "Why easybind will not write this bind (Command, submap, mouse, switch, ignore_mods), or null."
+        "description": "Why easybind will not write this bind (submap, mouse, switch, ignore_mods, dont_inhibit, the opener), or null."
        }
       }
      },

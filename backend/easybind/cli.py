@@ -106,7 +106,7 @@ def validate(text, replaces=None):
         return {"chord": text, "ok": False, "reason": str(e), "conflicts": [], "shadowed": False, "shadowedBy": None}
     v = reader.Model().verdict(mask, key, replaces)
     reason = v["reason"] or (v["readOnly"][0]["source"]["readOnlyReason"] if v["readOnly"] else None)
-    return {"chord": chord(mask, key), "modmask": mask, "key": key, "family": reader.family_of(mask),
+    return {"chord": chord(mask, key), "modmask": mask, "key": key, "family": reader.family_id(mask),
             "ok": not (reason or v["conflicts"] or v["shadowedBy"]), "reason": reason,
             "conflicts": [{"id": b["id"], "chord": b["chord"], "description": b["description"],
                            "file": b["source"]["file"], "editable": b["source"]["editable"]} for b in v["conflicts"]],
@@ -119,7 +119,7 @@ def _print(verb, data):
         print(f"binds {c['binds']} (hyprctl {c['live']}) · " +
               " · ".join(f"{k} {v}" for k, v in c["byFamily"].items()) + f" · unattributed {c['unattributed']}")
         for f in data["families"]:
-            print(f"{f['name']}{' (read-only)' if f['readOnly'] else ''}: " +
+            print(f"{f['name']}: " +
                   ", ".join(f"{l['chord']} {l['count']}" for l in f["layers"]))
         print(f"opener {o['chord']}: " + ("free" if o["free"] else "TAKEN by " +
               "; ".join(f"{x['description']} ({x['file']})" for x in o["conflict"])))
