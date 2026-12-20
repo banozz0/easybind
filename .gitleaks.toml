@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Hyprland keysym names in hyprctl bind fixtures, e.g. \"key\": \"XF86Calculator\""
+regexTarget = "line"
+regexes = ['''^\s*"?key"?:\s*"?XF86[A-Za-z0-9]+"?,?\s*$''']
